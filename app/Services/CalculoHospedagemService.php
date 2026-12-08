@@ -46,7 +46,28 @@ class CalculoHospedagemService
          * Não utiliza checkin_at aqui, porque chegar atrasado
          * não reduz as diárias contratadas.
          */
-        $diariasContratadas = $dataInicio->diffInDays($dataTermino);
+        /*
+         * No checkout antecipado, a data efetiva de saída passa a ser
+         * o limite do período cobrado. Sem checkout registrado, continua
+         * valendo integralmente o período contratado.
+         *
+         * Exemplo: reserva de 20 a 25, checkout no dia 24:
+         * são 4 diárias (20, 21, 22 e 23), antes de eventuais extras.
+         */
+        $checkoutAt = $hospedagem->checkout_at
+            ? Carbon::parse($hospedagem->checkout_at, $timezone)
+            : null;
+
+        $dataTerminoCalculo = $dataTermino->copy();
+
+        if (
+            $checkoutAt &&
+            $checkoutAt->copy()->startOfDay()->lt($dataTermino)
+        ) {
+            $dataTerminoCalculo = $checkoutAt->copy()->startOfDay();
+        }
+
+        $diariasContratadas = $dataInicio->diffInDays($dataTerminoCalculo);
 
         if ($diariasContratadas < 1) {
             $diariasContratadas = 1;
@@ -148,7 +169,7 @@ class CalculoHospedagemService
          * Tolerância: 2 horas
          * Limite final: 14:00
          */
-        $limiteCheckoutReserva = $dataTermino
+        $limiteCheckoutReserva = $dataTerminoCalculo
             ->copy()
             ->setTimeFromTimeString($horarios->saida)
             ->addHours($tolerancia);
@@ -163,7 +184,7 @@ class CalculoHospedagemService
              * Continua até 08/07 antes das 14h
              * = 1 diária adicional.
              */
-            $extraSaida = $dataTermino->diffInDays(
+            $extraSaida = $dataTerminoCalculo->diffInDays(
                 $momentoFinal->copy()->startOfDay()
             );
 
