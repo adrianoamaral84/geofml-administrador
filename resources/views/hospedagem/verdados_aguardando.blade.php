@@ -32,6 +32,10 @@
     .mapa-dia--solicitado { box-shadow: inset 0 0 0 3px #007bff; }
     .mapa-dia--conflito { box-shadow: inset 0 0 0 3px #111827; }
     .mapa-dia--fim-semana { background-image: linear-gradient(rgba(0,0,0,.035), rgba(0,0,0,.035)); }
+    /* Preserva as cores de saída/entrada quando a data cai no fim de semana. */
+    .mapa-dia--transicao.mapa-dia--fim-semana {
+        background-image: linear-gradient(135deg, #ffc107 0 50%, #20c997 50% 100%);
+    }
     .mapa-uh__status { display: block; font-size: 12px; margin-top: 3px; }
     .mapa-uh__status--livre { color: #198754; }
     .mapa-uh__status--ocupada { color: #dc3545; }
@@ -1645,6 +1649,11 @@
 
                 event.preventDefault();
 
+                // Impede verificações paralelas e aprovações duplicadas.
+                if ($(form).data('verificacao-em-andamento')) {
+                    return;
+                }
+
                 var unidadeId = $('#unidadeshabitacionais').val();
                 var datas = periodo();
 
@@ -1653,6 +1662,7 @@
                     return;
                 }
 
+                $(form).data('verificacao-em-andamento', true);
                 $('#btnAprovarSolicitacao').prop('disabled', true);
                 $('#textoBtnAprovar').html(
                     '<i class="fas fa-spinner fa-spin"></i> Verificando...'
@@ -1678,7 +1688,7 @@
                         unidade_id: unidadeId,
                         data_inicio: datas.inicio,
                         data_final: datas.fim,
-                        ignorar_hospedagem: $('input[name="id1"]').val()
+                        hospedagem_id: $('input[name="id1"]').val()
                     },
                     success: function (resposta) {
                         if (!resposta.disponivel) {
@@ -1743,6 +1753,7 @@
                         );
                     },
                     complete: function () {
+                        $(form).data('verificacao-em-andamento', false);
                         if (!$(form).data('disponibilidade-confirmada')) {
                             var podeAprovar =
                                 unidadeAtual &&

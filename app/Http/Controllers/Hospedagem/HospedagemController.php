@@ -21,7 +21,7 @@ class HospedagemController extends Controller
     	$consulta = \App\Hospede::where('status', 4)
         ->with('user')->get()->sortBy('user.postograd_id');
 
-    	return view('hospedagem.aguardandoliberacao', compact('consulta', $consulta));
+    	return view('hospedagem.aguardandoliberacao', compact('consulta'));
     }
 
 
@@ -1439,7 +1439,7 @@ class HospedagemController extends Controller
          ->with('user')->get()->sortBy('user.postograd_id');
      
 
-        return view('hospedagem.aguardandoliberacao', compact('consulta', $consulta));
+        return view('hospedagem.aguardandoliberacao', compact('consulta'));
     }
 /////////////////////////////////////////////////////////////////////////////////////
 
@@ -1619,7 +1619,7 @@ public function dividirInscricao(Request $request, $id)
             ? (int) $capacidadeOriginalRegistro->capacidade_maxima
             : 0;
 
-        if ($capacidadeOriginal <= 0 || $totalOriginal > $capacidadeOriginal) {
+        if ($capacidadeOriginal <= 0 || $adultosOriginal > $capacidadeOriginal || $totalOriginal > $capacidadeOriginal + min($criancasOriginal, 2)) {
             throw new \RuntimeException(
                 'A quantidade mantida na inscrição original excede a capacidade da UH atual.'
             );
@@ -1654,7 +1654,7 @@ public function dividirInscricao(Request $request, $id)
             ? (int) $capacidadeEspelhoRegistro->capacidade_maxima
             : 0;
 
-        if ($capacidadeEspelho <= 0 || $totalEspelho > $capacidadeEspelho) {
+        if ($capacidadeEspelho <= 0 || $adultosEspelho > $capacidadeEspelho || $totalEspelho > $capacidadeEspelho + min($criancasEspelho, 2)) {
             throw new \RuntimeException(
                 'A quantidade destinada à inscrição espelho excede a capacidade da UH escolhida.'
             );
@@ -2090,7 +2090,7 @@ public function liberar(Request $request)
      *
      * Total: 4 diárias.
      */
-    $diasHospedagem = $dataInicio->diffInDays(
+    $diasHospedagem = (int) $dataInicio->diffInDays(
         $dataTermino
     );
 
@@ -2378,15 +2378,13 @@ public function liberar(Request $request)
      * Em período misto, será mantida a tarifa alta,
      * seguindo o comportamento anterior.
      */
-    if ($diasBaixaTemporada > 0) {
-        $hospedagem->valortarifa =
-            $tarifa->valor_baixa;
-    }
+    $tarifaReferencia = $diasAltaTemporada > 0
+        ? $tarifa->valor
+        : $tarifa->valor_baixa;
 
-    if ($diasAltaTemporada > 0) {
-        $hospedagem->valortarifa =
-            $tarifa->valor;
-    }
+    $hospedagem->valortarifa = $hospedagem->user
+        ? $hospedagem->user->aplicarDesconto($tarifaReferencia)
+        : round((float) $tarifaReferencia, 2);
 
     $hospedagem->valor = $totalValor;
     $hospedagem->qntdiarias = $diasHospedagem;

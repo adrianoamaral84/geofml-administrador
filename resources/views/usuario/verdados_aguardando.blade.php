@@ -100,12 +100,9 @@
 
                         <div class="col-sm-4 col-md-4 col-lg-4 form-group ForcaOmPosto">
                              
-                            <input type="hidden" name="posto" value="{{$user->postograd_id}}">
+                            <input type="hidden" name="posto_selecionado" id="posto_selecionado" value="{{$user->postograd_id}}">
                             <label class="control-label" id="nivel">{{ __('Posto / Graduação') }}</label>
-                                <select name="posto" id="posto" class="custom-select mr-sm-2 @error('posto') is-invalid @enderror" readonly="" autocomplete="off">
-                                <option value="">Selecione</option>
-                                
-                            </select>
+                                <div class="form-control boxed" style="background:#e9ecef;cursor:default" aria-readonly="true">{{ optional($user->posto)->descricao ?? 'Não informado' }}</div>
                             @error('posto')
                                 <span class="has-error" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -225,15 +222,14 @@
                             </div>
 
                               <div class="col-sm-4 col-md-4 col-lg-4 form-group">
-                                <input type="hidden" name="cidade" id="cidade" value="{{ ($user->cidade_id) ? $user->cidade_id : old('cidade') }}">
+                                <input type="hidden" name="cidade_selecionada" id="cidade_selecionada" value="{{ $user->cidade_id }}">
                                 
-                                <input type="hidden" name="cidadee" id="cidadee" value="{{ ($user->cidade_id) ? $user->cidade_id : old('cidade') }}">
+                                
                                 
                                 <label class="control-label">{{ __('Cidade') }}</label>
                                 <select name="cidade" readonly="" id="cidade" required="required" class="custom-select mr-sm-2 @error('cidade') is-invalid @enderror" autocomplete="off">
-                                <option value="">Selecione Cidade</option>
-                                   
-                                </select>
+<option value="{{ $user->cidade_id }}" selected>{{ optional($user->cidade)->descricao ?? "Não informado" }}</option>
+</select>
 
                                 @error('cidade')
                                     <span class="has-error" role="alert">
@@ -244,13 +240,11 @@
 
                             <div class="col-sm-4 col-md-4 col-lg-4 form-group">
                           
-                                <input type="hidden" name="om" value="{{$user->om_id}}">
+                                <input type="hidden" name="om_selecionada" id="om_selecionada" value="{{$user->om_id}}">
                                 <label class="control-label">{{ __('OM') }}</label>
                                 <select name="om" id="om" readonly="" required class="custom-select mr-sm-2 @error('om') is-invalid @enderror" autocomplete="off">
-                                <option value="">Selecione OM</option>
-                                
-                                                       
-                                </select>
+<option value="{{ $user->om_id }}" selected>{{ optional($oms->firstWhere("id", $user->om_id))->sigla ?? "Não informado" }}</option>
+</select>
 
                                 @error('om')
                                     <span class="has-error" role="alert">
@@ -300,7 +294,7 @@
     'id' => Crypt::encrypt($user->id),
     'doc' => Crypt::encrypt($docFrente->mime),
     'tipo' => '1'
-]) }}" target="_blank" class="btn btn-secondary btn-xl rounded-s">
+]) }}" class="btn btn-secondary btn-xl rounded-s js-ver-documento" data-documento-titulo="Documento - Frente">
     <i class="fas fa-address-card"></i>
     Frente
 </a>
@@ -314,7 +308,7 @@
     'id' => Crypt::encrypt($user->id),
     'doc' => Crypt::encrypt($docVerso->mime),
     'tipo' => '2'
-]) }}" target="_blank" class="btn btn-secondary btn-xl rounded-s">
+]) }}" class="btn btn-secondary btn-xl rounded-s js-ver-documento" data-documento-titulo="Documento - Verso">
     <i class="fas fa-address-card"></i>
     Verso
 </a>
@@ -408,7 +402,7 @@
 
                                 <div class="modal fade" id="NegarModal">
                                     <div class="modal-dialog" role="document">
-                                    <form id="negarpedido" action="{{ route('envia.mail.negado') }}" method="POST" enctype="multipart/form-data">
+                                    <form id="negarpedido" action="{{ route('envia.mail.negado.post') }}" method="POST" enctype="multipart/form-data">
                                        
                                             <div class="modal-content">
                                                 <div class="modal-header-dangeri">
@@ -447,6 +441,42 @@
 </section>
 
 
+<style>
+/* Mantem o visual padrao dos botoes do GeoFML; corrige apenas o contraste. */
+a.js-ver-documento, a.js-ver-documento:link, a.js-ver-documento:visited {
+    background-color: #6c757d !important;
+    border-color: #6c757d !important;
+    color: #ffffff !important;
+}
+a.js-ver-documento:hover, a.js-ver-documento:focus {
+    background-color: #545b62 !important;
+    border-color: #4e555b !important;
+    color: #ffffff !important;
+}
+#modalDocumentoUsuario .modal-header, #modalDocumentoUsuario .modal-header * {
+    color: #334155 !important;
+}
+#modalDocumentoUsuario .modal-footer .btn {
+    background-color: #475569 !important;
+    border-color: #475569 !important;
+    color: #ffffff !important;
+}
+</style>
+<div class="modal fade" id="modalDocumentoUsuario" tabindex="-1" role="dialog" aria-labelledby="tituloDocumentoUsuario" aria-hidden="true">
+  <div class="modal-dialog modal-xl" role="document" style="max-width:min(1100px,96vw)">
+    <div class="modal-content" style="border:0;border-radius:12px;overflow:hidden;box-shadow:0 20px 70px rgba(0,0,0,.25)">
+      <div class="modal-header" style="background:#f8fafc">
+        <h5 class="modal-title" id="tituloDocumentoUsuario">Documento</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Fechar"><span aria-hidden="true">&times;</span></button>
+      </div>
+      <div class="modal-body p-2 p-md-3" style="background:#e9edf2">
+        <iframe id="previewDocumentoUsuario" title="Visualizador do documento" style="width:100%;height:70vh;border:0;background:white;border-radius:6px"></iframe>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-secondary" data-dismiss="modal">Fechar</button></div>
+    </div>
+  </div>
+</div>
+
 @push('javascript')
 <script type="text/javascript">
      function aprovapedido(id)
@@ -458,14 +488,8 @@
      }
      function negarpedido(id)
      {
-        var motivo = document.getElementById("motivo").value;
-        var id = id;
-        var url = '{{ route("envia.mail.negado", ":id", ":motivo") }}';
-        url = url.replace(':id', id);
-        url = url.replace(':motivo', motivo);
-        //alert(url);
-
-        $("#negarpedido").attr('action', url);
+         // ID e motivo sao enviados pelo formulario POST.
+         $("#negarpedido input[name='id']").val(id);
      }
 
      function formSubmitAprova()
@@ -492,7 +516,18 @@
     });
 </script>
     <script src="{{asset('lib/jquery-mask-plugin/dist/jquery.mask.min.js')}}"></script>
-    <script src="{{ asset('js/script_cadastro.js') }}" ></script>   
-    
+
+<script src="{{ asset('js/script_cadastro.js') }}"></script>
+<script>
+  $(document).on('click', '.js-ver-documento', function (event) {
+    event.preventDefault();
+    $('#tituloDocumentoUsuario').text($(this).attr('data-documento-titulo') || 'Documento');
+    $('#previewDocumentoUsuario').attr('src', $(this).attr('href'));
+    $('#modalDocumentoUsuario').modal('show');
+  });
+  $('#modalDocumentoUsuario').on('hidden.bs.modal', function () {
+    $('#previewDocumentoUsuario').attr('src', 'about:blank');
+  });
+</script>
 @endpush
 @endsection
