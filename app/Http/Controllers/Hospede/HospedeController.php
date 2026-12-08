@@ -5388,7 +5388,7 @@ public function meuspedido($id)
     $valorPagarRestante = 0;
     $calculo = null;
 
-    if ($hospedagem->checkin_at != null && $hospedagem->checkin == 1) {
+    if ($hospedagem->checkin_at != null && in_array((int) $hospedagem->checkin, [1, 2], true)) {
 
         $calculoService = new \App\Services\CalculoHospedagemService();
 
