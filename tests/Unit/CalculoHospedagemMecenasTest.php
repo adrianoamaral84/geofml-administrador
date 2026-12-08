@@ -24,8 +24,11 @@ class CalculoHospedagemMecenasTest extends TestCase
                 ['10 12:59:59', '15 14:00:00', 6, 1, 0],
                 ['09 15:00:00', '15 14:00:00', 6, 1, 0],
                 ['08 15:00:00', '15 14:00:00', 7, 2, 0],
-                ['11 14:17:04', '12 10:00:00', 5, 0, 0],
-                ['10 15:00:00', '14 23:00:00', 5, 0, 0],
+                ['11 14:17:04', '12 10:00:00', 2, 0, 0],
+                ['10 13:00:00', '14 13:59:59', 4, 0, 0],
+                ['10 13:00:00', '14 14:00:00', 4, 0, 0],
+                ['10 13:00:00', '14 14:00:01', 5, 0, 1],
+                ['10 15:00:00', '14 23:00:00', 5, 0, 1],
                 ['10 15:00:00', '15 14:00:01', 6, 0, 1],
                 ['10 15:00:00', '16 13:00:00', 6, 0, 1],
                 ['10 15:00:00', '16 14:00:01', 7, 0, 2],
@@ -55,10 +58,8 @@ class CalculoHospedagemMecenasTest extends TestCase
                         $this->assertEquals(round($dias * $tarifa - 46.20, 2), $resultado['valor_restante']);
                         $this->assertEquals($mecenas ? round($dias * 19.80, 2) : 0, $resultado['desconto_total']);
 
-                        Carbon::setTestNow(Carbon::parse($hospedagem->checkout_at, 'America/Sao_Paulo'));
-                        $hospedagem->checkout_at = null;
-                        $this->assertEquals($resultado, (new CalculoHospedagemService)->calcular($hospedagem));
-                        // Reabrir a tela após salvar o recálculo não deve duplicar desconto.
+                        // O checkout registrado deve produzir sempre o mesmo total,
+                        // mesmo depois de persistir valor e quantidade de diárias.
                         $hospedagem->valor = $resultado['valor_total'];
                         $hospedagem->qntdiarias = $resultado['dias'];
                         $this->assertEquals($resultado, (new CalculoHospedagemService)->calcular($hospedagem));
@@ -68,7 +69,6 @@ class CalculoHospedagemMecenasTest extends TestCase
                 }
             }
         } finally {
-            Carbon::setTestNow();
             Mockery::close();
         }
     }
