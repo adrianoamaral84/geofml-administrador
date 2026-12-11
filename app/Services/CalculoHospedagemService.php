@@ -85,11 +85,12 @@ class CalculoHospedagemService
             }
         }
 
-        $diariasContratadas = $dataInicioCalculo->diffInDays($dataTerminoCalculo);
-
-        // Toda hospedagem efetivamente utilizada tem no mínimo uma diária.
-        if ($diariasContratadas < 1) {
+        // Se as datas reais coincidirem ou estiverem inconsistentes,
+        // aplica a diária mínima em vez de calcular diferença absoluta.
+        if ($dataTerminoCalculo->lte($dataInicioCalculo)) {
             $diariasContratadas = 1;
+        } else {
+            $diariasContratadas = $dataInicioCalculo->diffInDays($dataTerminoCalculo);
         }
 
         $extraEntrada = 0;
