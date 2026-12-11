@@ -208,7 +208,11 @@ class CalculoHospedagemService
          * Tolerância: 2 horas
          * Limite final: 14:00
          */
-        $limiteCheckoutReserva = $dataTerminoCalculo
+        // A tolerância de checkout continua ancorada na data final
+        // contratada. O momento do pagamento não pode ser tratado como
+        // uma saída atrasada apenas porque já passou do horário de saída
+        // no dia em que o pagamento está sendo solicitado.
+        $limiteCheckoutReserva = $dataTermino
             ->copy()
             ->setTimeFromTimeString($horarios->saida)
             ->addHours($tolerancia);
@@ -230,7 +234,7 @@ class CalculoHospedagemService
              * Continua até 08/07 antes das 14h
              * = 1 diária adicional.
              */
-            $extraSaida = $dataTerminoCalculo->diffInDays(
+            $extraSaida = $dataTermino->diffInDays(
                 $momentoFinal->copy()->startOfDay()
             );
 
@@ -242,9 +246,8 @@ class CalculoHospedagemService
              * 08/07 às 13:00 = 1 extra
              * 08/07 às 14:01 = 2 extras
              */
-            $limiteCheckoutDoDia = $momentoFinal
+            $limiteCheckoutDoDia = $dataTermino
                 ->copy()
-                ->startOfDay()
                 ->setTimeFromTimeString($horarios->saida)
                 ->addHours($tolerancia);
 
