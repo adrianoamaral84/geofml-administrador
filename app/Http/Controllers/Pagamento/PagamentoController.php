@@ -288,6 +288,22 @@ public function processaPagamentoRestante($id, $restante = null)
             ->first();
 
         if ($pagamentoAtual) {
+            /*
+             * No simulador local, a sessão pendente pode ter sido criada
+             * antes da atualização do cálculo. Como não existe cobrança
+             * externa nesse ambiente, atualiza o valor da mesma sessão
+             * para refletir o cálculo atual, sem criar outro pagamento.
+             */
+            if (config('services.pagtesouro.modo_teste')) {
+                $pagamentoAtual->valor = $valorRestante;
+                $pagamentoAtual->save();
+
+                $hospedagem->qntdiarias = $calculo['dias'];
+                $hospedagem->valor = $calculo['valor_total'];
+                $hospedagem->valor_restante = $valorRestante;
+                $hospedagem->save();
+            }
+
             if (!empty($pagamentoAtual->proximaUrl) && $pagamentoAtual->proximaUrl !== '#') {
                 return redirect()->away($pagamentoAtual->proximaUrl);
             }
