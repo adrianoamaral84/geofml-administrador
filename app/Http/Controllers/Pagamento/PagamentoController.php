@@ -253,7 +253,10 @@ public function processaPagamentoRestante($id, $restante = null)
         }
 
         /* O valor recebido pela URL é ignorado; o servidor sempre recalcula. */
-        $calculo = app(CalculoHospedagemService::class)->calcular($hospedagem);
+        $calculo = app(CalculoHospedagemService::class)->calcularParaPagamentoRestante(
+            $hospedagem,
+            Carbon::now('America/Sao_Paulo')
+        );
         $valorRestante = round((float) $calculo['valor_restante'], 2);
 
         if ($valorRestante <= 0) {
