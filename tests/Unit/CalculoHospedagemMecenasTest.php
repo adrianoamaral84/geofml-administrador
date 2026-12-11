@@ -23,7 +23,10 @@ class CalculoHospedagemMecenasTest extends TestCase
                 ['10 12:59:59', '15 14:00:00', 6, 1, 0],
                 ['09 15:00:00', '15 14:00:00', 6, 1, 0],
                 ['08 15:00:00', '15 14:00:00', 7, 2, 0],
-                ['11 14:17:04', '12 10:00:00', 2, 0, 0],
+                // Chegada tardia: cobra apenas o período efetivamente utilizado.
+                ['11 14:17:04', '12 10:00:00', 1, 0, 0],
+                // Check-in e checkout no mesmo dia: uma diária, sem extra por horário.
+                ['10 16:00:00', '10 18:00:00', 1, 0, 0],
                 ['10 13:00:00', '14 13:59:59', 4, 0, 0],
                 ['10 13:00:00', '14 14:00:00', 4, 0, 0],
                 ['10 13:00:00', '14 14:00:01', 5, 0, 1],
