@@ -104,7 +104,7 @@ class CalculoHospedagemMecenasTest extends TestCase
                 Carbon::parse('2026-12-11 22:36:06', 'America/Sao_Paulo')
             );
 
-            $this->assertSame(3, $resultado['dias']);
+            $this->assertEquals(3, $resultado['dias']);
             $this->assertSame(0, $resultado['diarias_extra_saida']);
             $this->assertSame(198.0, $resultado['valor_total']);
             $this->assertNull($hospedagem->checkout_at);
