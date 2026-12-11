@@ -253,7 +253,10 @@ public function processaPagamentoRestante($id, $restante = null)
         }
 
         /* O valor recebido pela URL é ignorado; o servidor sempre recalcula. */
-        $calculo = app(CalculoHospedagemService::class)->calcular($hospedagem);
+        $calculo = app(CalculoHospedagemService::class)->calcularParaPagamentoRestante(
+            $hospedagem,
+            Carbon::now('America/Sao_Paulo')
+        );
         $valorRestante = round((float) $calculo['valor_restante'], 2);
 
         if ($valorRestante <= 0) {
@@ -285,6 +288,22 @@ public function processaPagamentoRestante($id, $restante = null)
             ->first();
 
         if ($pagamentoAtual) {
+            /*
+             * No simulador local, a sessão pendente pode ter sido criada
+             * antes da atualização do cálculo. Como não existe cobrança
+             * externa nesse ambiente, atualiza o valor da mesma sessão
+             * para refletir o cálculo atual, sem criar outro pagamento.
+             */
+            if (config('services.pagtesouro.modo_teste')) {
+                $pagamentoAtual->valor = $valorRestante;
+                $pagamentoAtual->save();
+
+                $hospedagem->qntdiarias = $calculo['dias'];
+                $hospedagem->valor = $calculo['valor_total'];
+                $hospedagem->valor_restante = $valorRestante;
+                $hospedagem->save();
+            }
+
             if (!empty($pagamentoAtual->proximaUrl) && $pagamentoAtual->proximaUrl !== '#') {
                 return redirect()->away($pagamentoAtual->proximaUrl);
             }

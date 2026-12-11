@@ -5,6 +5,7 @@ namespace Tests\Unit;
 use App\Hospede;
 use App\Services\CalculoHospedagemService;
 use App\User;
+use Carbon\Carbon;
 use Mockery;
 use PHPUnit\Framework\TestCase;
 
@@ -70,6 +71,44 @@ class CalculoHospedagemMecenasTest extends TestCase
                     }
                 }
             }
+            // Pagamento restante antes do checkout: usa check-in real e momento do clique.
+            $hospedagem = new HospedeComTarifaTeste;
+            $user = new User;
+            $user->mecenas = false;
+            $hospedagem->setRelation('user', $user);
+            $hospedagem->valortarifa = 66;
+            $hospedagem->valor_pago = 0;
+            $hospedagem->data_inicio = '2026-12-07';
+            $hospedagem->data_termino = '2026-12-14';
+            $hospedagem->checkin_at = '2026-12-10 16:00:00';
+            $hospedagem->checkout_at = null;
+
+            $resultado = (new CalculoHospedagemService)->calcularParaPagamentoRestante(
+                $hospedagem,
+                Carbon::parse('2026-12-10 16:00:00', 'America/Sao_Paulo')
+            );
+
+            $this->assertSame(1, $resultado['dias']);
+            $this->assertSame(1, $resultado['diarias_contratadas']);
+            $this->assertSame(66.0, $resultado['valor_total']);
+            $this->assertSame(66.0, $resultado['valor_restante']);
+            $this->assertNull($hospedagem->checkout_at);
+
+            // Pagamento solicitado depois do horário normal de saída,
+            // mas antes do fim contratado: não pode gerar extra de checkout.
+            $hospedagem->data_inicio = '2026-12-07';
+            $hospedagem->data_termino = '2026-12-14';
+            $hospedagem->checkin_at = '2026-12-08 22:36:06';
+            $resultado = (new CalculoHospedagemService)->calcularParaPagamentoRestante(
+                $hospedagem,
+                Carbon::parse('2026-12-11 22:36:06', 'America/Sao_Paulo')
+            );
+
+            $this->assertEquals(3, $resultado['dias']);
+            $this->assertSame(0, $resultado['diarias_extra_saida']);
+            $this->assertSame(198.0, $resultado['valor_total']);
+            $this->assertNull($hospedagem->checkout_at);
+
         } finally {
             Mockery::close();
         }
