@@ -3193,6 +3193,25 @@ public function liberar_OLD_1(Request $request){
         $id = Crypt::decrypt($id);
         //dd($id);
         $hospedagem = \App\Hospede::where('id', $id)->with('user')->first();
+
+        /*
+         * Detalhe principal da hospedagem no Admin.
+         * Se já houve check-in e ainda não houve checkout, apresenta
+         * o cálculo do período utilizado até agora, sem persistir
+         * encerramento nem alterar as datas reais da hospedagem.
+         */
+        if ($hospedagem->checkin_at && !$hospedagem->checkout_at) {
+            $calculoRestante = app(\App\Services\CalculoHospedagemService::class)
+                ->calcularParaPagamentoRestante(
+                    $hospedagem,
+                    Carbon::now('America/Sao_Paulo')
+                );
+
+            $hospedagem->qntdiarias = $calculoRestante['dias'];
+            $hospedagem->valor = $calculoRestante['valor_total'];
+            $hospedagem->valor_restante = $calculoRestante['valor_restante'];
+        }
+
         $hospede = \App\User::where('id', $hospedagem->user_id)->first();
                     
 
