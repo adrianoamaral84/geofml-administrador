@@ -254,8 +254,12 @@ class CalculoHospedagemService
              * 08/07 às 13:00 = 1 extra
              * 08/07 às 14:01 = 2 extras
              */
-            $limiteCheckoutDoDia = $dataReferenciaCheckout
+            // A segunda tolerância é sempre avaliada no dia real
+            // em que ocorreu o checkout (ou no dia do pagamento, se
+            // ainda não houve checkout).
+            $limiteCheckoutDoDia = $momentoFinal
                 ->copy()
+                ->startOfDay()
                 ->setTimeFromTimeString($horarios->saida)
                 ->addHours($tolerancia);
 
