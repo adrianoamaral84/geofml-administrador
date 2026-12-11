@@ -5,6 +5,7 @@ namespace Tests\Unit;
 use App\Hospede;
 use App\Services\CalculoHospedagemService;
 use App\User;
+use Carbon\Carbon;
 use Mockery;
 use PHPUnit\Framework\TestCase;
 
@@ -84,7 +85,7 @@ class CalculoHospedagemMecenasTest extends TestCase
 
             $resultado = (new CalculoHospedagemService)->calcularParaPagamentoRestante(
                 $hospedagem,
-                \\Carbon\\Carbon::parse('2026-12-10 16:00:00', 'America/Sao_Paulo')
+                Carbon::parse('2026-12-10 16:00:00', 'America/Sao_Paulo')
             );
 
             $this->assertSame(1, $resultado['dias']);
