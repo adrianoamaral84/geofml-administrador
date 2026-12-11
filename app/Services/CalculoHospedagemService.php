@@ -11,6 +11,27 @@ class CalculoHospedagemService
 {
     public function calcular(Hospede $hospedagem)
     {
+        return $this->calcularInterno($hospedagem, null);
+    }
+
+    /**
+     * Calcula o valor devido até o momento da solicitação de pagamento restante,
+     * sem registrar checkout nem alterar o estado da hospedagem.
+     */
+    public function calcularParaPagamentoRestante(
+        Hospede $hospedagem,
+        ?Carbon $momentoReferencia = null
+    ) {
+        return $this->calcularInterno(
+            $hospedagem,
+            ($momentoReferencia ?: Carbon::now('America/Sao_Paulo'))
+                ->copy()
+                ->setTimezone('America/Sao_Paulo')
+        );
+    }
+
+    private function calcularInterno(Hospede $hospedagem, ?Carbon $momentoPagamento)
+    {
         $timezone = 'America/Sao_Paulo';
 
         $horarios = Horario::first();
@@ -72,7 +93,7 @@ class CalculoHospedagemService
          * Sem checkout registrado, preserva o período contratado, pois
          * a hospedagem ainda está em andamento.
          */
-        if ($checkoutAt) {
+        if ($checkoutAt || $momentoPagamento) {
             if (
                 $checkinAt &&
                 $checkinAt->copy()->startOfDay()->gt($dataInicioCalculo)
@@ -80,8 +101,12 @@ class CalculoHospedagemService
                 $dataInicioCalculo = $checkinAt->copy()->startOfDay();
             }
 
-            if ($checkoutAt->copy()->startOfDay()->lt($dataTerminoCalculo)) {
-                $dataTerminoCalculo = $checkoutAt->copy()->startOfDay();
+            // No pagamento restante, considera o período utilizado até agora.
+            // O momento é apenas uma referência de cálculo: checkout_at não é gravado.
+            $limitePeriodo = $checkoutAt ?: $momentoPagamento;
+
+            if ($limitePeriodo->copy()->startOfDay()->lt($dataTerminoCalculo)) {
+                $dataTerminoCalculo = $limitePeriodo->copy()->startOfDay();
             }
         }
 
@@ -173,9 +198,8 @@ class CalculoHospedagemService
          * Quando houver checkout realizado, usa checkout_at.
          * Enquanto a hospedagem estiver aberta, usa o horário atual.
          */
-        $momentoFinal = $hospedagem->checkout_at
-            ? Carbon::parse($hospedagem->checkout_at, $timezone)
-            : Carbon::now($timezone);
+        $momentoFinal = $checkoutAt
+            ?: ($momentoPagamento ?: Carbon::now($timezone));
 
         /*
          * Exemplo:
