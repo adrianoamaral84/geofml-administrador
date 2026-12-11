@@ -3450,6 +3450,25 @@ public function liberar_OLD_1(Request $request){
 
         $id = Crypt::decrypt($id);
         $hospedagem = \App\Hospede::where('id', $id)->with('user')->first();
+
+        /*
+         * Na tela administrativa, exibe o saldo atualizado pelo período
+         * efetivamente utilizado quando a hospedagem já teve check-in,
+         * mas ainda não recebeu checkout. Não persiste estes valores:
+         * o fechamento continua sendo uma ação separada do administrador.
+         */
+        if ($hospedagem->checkin_at && !$hospedagem->checkout_at) {
+            $calculoRestante = app(\App\Services\CalculoHospedagemService::class)
+                ->calcularParaPagamentoRestante(
+                    $hospedagem,
+                    Carbon::now('America/Sao_Paulo')
+                );
+
+            $hospedagem->qntdiarias = $calculoRestante['dias'];
+            $hospedagem->valor = $calculoRestante['valor_total'];
+            $hospedagem->valor_restante = $calculoRestante['valor_restante'];
+        }
+
         $ultimoPagamento = \App\Pagamento::where('hospedagem_id', $hospedagem->id)
         ->orderBy('id', 'desc')
         ->first();
