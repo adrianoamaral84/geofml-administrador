@@ -58,19 +58,39 @@ class CalculoHospedagemService
             ? Carbon::parse($hospedagem->checkout_at, $timezone)
             : null;
 
+        $dataInicioCalculo = $dataInicio->copy();
         $dataTerminoCalculo = $dataTermino->copy();
+        $checkinAt = $hospedagem->checkin_at
+            ? Carbon::parse($hospedagem->checkin_at, $timezone)
+            : null;
 
-        if (
-            $checkoutAt &&
-            $checkoutAt->copy()->startOfDay()->lt($dataTermino)
-        ) {
-            $dataTerminoCalculo = $checkoutAt->copy()->startOfDay();
+        /*
+         * Quando a hospedagem foi efetivamente encerrada, cobra somente
+         * o intervalo entre o check-in e o checkout reais. A chegada após
+         * o início contratado não gera cobrança pelos dias não utilizados.
+         *
+         * Sem checkout registrado, preserva o período contratado, pois
+         * a hospedagem ainda está em andamento.
+         */
+        if ($checkoutAt) {
+            if (
+                $checkinAt &&
+                $checkinAt->copy()->startOfDay()->gt($dataInicioCalculo)
+            ) {
+                $dataInicioCalculo = $checkinAt->copy()->startOfDay();
+            }
+
+            if ($checkoutAt->copy()->startOfDay()->lt($dataTerminoCalculo)) {
+                $dataTerminoCalculo = $checkoutAt->copy()->startOfDay();
+            }
         }
 
-        $diariasContratadas = $dataInicio->diffInDays($dataTerminoCalculo);
-
-        if ($diariasContratadas < 1) {
+        // Se as datas reais coincidirem ou estiverem inconsistentes,
+        // aplica a diária mínima em vez de calcular diferença absoluta.
+        if ($dataTerminoCalculo->lte($dataInicioCalculo)) {
             $diariasContratadas = 1;
+        } else {
+            $diariasContratadas = $dataInicioCalculo->diffInDays($dataTerminoCalculo);
         }
 
         $extraEntrada = 0;
@@ -85,12 +105,7 @@ class CalculoHospedagemService
          * ----------------------------------------------------
          */
 
-        if ($hospedagem->checkin_at) {
-            $checkinAt = Carbon::parse(
-                $hospedagem->checkin_at,
-                $timezone
-            );
-
+        if ($checkinAt) {
             /*
              * Exemplo:
              *
@@ -174,7 +189,14 @@ class CalculoHospedagemService
             ->setTimeFromTimeString($horarios->saida)
             ->addHours($tolerancia);
 
-        if ($momentoFinal->gt($limiteCheckoutReserva)) {
+        /*
+         * No mesmo dia de entrada e saída, a diária mínima já cobre
+         * a utilização. Não acrescentar outra diária por horário.
+         */
+        $checkoutNoMesmoDiaDoCheckin = $checkinAt
+            && $momentoFinal->isSameDay($checkinAt);
+
+        if (!$checkoutNoMesmoDiaDoCheckin && $momentoFinal->gt($limiteCheckoutReserva)) {
             $checkoutAtrasado = true;
 
             /*
