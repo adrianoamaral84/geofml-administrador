@@ -3488,13 +3488,35 @@ public function liberar_OLD_1(Request $request){
             $hospedagem->valor_restante = $calculoRestante['valor_restante'];
         }
 
-        $ultimoPagamento = \App\Pagamento::where('hospedagem_id', $hospedagem->id)
-        ->orderBy('id', 'desc')
-        ->first();
+        // A hospedagem pode chegar à fila de liberação com comprovante anexado,
+        // mas sem registro na tabela pagamento (fluxos antigos ou inconsistências).
+        // A ausência desse registro não pode impedir a análise administrativa.
+        $ultimoPagamento = \\App\\Pagamento::where('hospedagem_id', $hospedagem->id)
+            ->orderBy('id', 'desc')
+            ->first();
+
+        // Estado padrão: pagamento não localizado ou ainda não confirmado.
+        $alert = 'warning';
 
         if ($ultimoPagamento) {
-            $this->atualizarSituacaoPagamento($ultimoPagamento);
-            $ultimoPagamento->refresh();
+            // Só consulta o PagTesouro quando existe um identificador externo.
+            if (!empty($ultimoPagamento->idPagamento)) {
+                $this->atualizarSituacaoPagamento($ultimoPagamento);
+                $ultimoPagamento->refresh();
+            }
+
+            if (in_array($ultimoPagamento->situacao, [
+                'CONCLUIDO',
+                'PAGO',
+                'PAGAMENTO_CONCLUIDO',
+            ], true)) {
+                $alert = 'success';
+                $ultimoPagamento->situacao = 'PAGO';
+            }
+        } else {
+            \\Log::warning('Hospedagem aguardando liberação sem registro de pagamento.', [
+                'hospedagem_id' => $hospedagem->id,
+            ]);
         }
         //dd($hospedagem->data_termino);
         $unidades_habitacionais = \App\UnidadeHabitacional::where('disponivel', 1)
@@ -3591,12 +3613,7 @@ public function liberar_OLD_1(Request $request){
 
 
        
-            if($ultimoPagamento->situacao == 'CONCLUIDO' || $ultimoPagamento->situacao == 'PAGO' || $ultimoPagamento->situacao == 'PAGAMENTO_CONCLUIDO') {
-               $alert = "success";
-               $ultimoPagamento->situacao = "PAGO"; 
-            } else {
-                $alert = "warning";
-            }
+            // $alert já foi definido acima, inclusive quando não há pagamento.
 
 
          if($hospedagem->status == 4){
