@@ -3591,10 +3591,15 @@ public function liberar_OLD_1(Request $request){
 
 
        
-            if($ultimoPagamento->situacao == 'CONCLUIDO' || $ultimoPagamento->situacao == 'PAGO' || $ultimoPagamento->situacao == 'PAGAMENTO_CONCLUIDO') {
-               $alert = "success";
-               $ultimoPagamento->situacao = "PAGO"; 
+            if ($ultimoPagamento && in_array($ultimoPagamento->situacao, [
+                'CONCLUIDO',
+                'PAGO',
+                'PAGAMENTO_CONCLUIDO',
+            ], true)) {
+                $alert = "success";
+                $ultimoPagamento->situacao = "PAGO";
             } else {
+                // Sem registro de pagamento ou pagamento ainda não concluído.
                 $alert = "warning";
             }
 
