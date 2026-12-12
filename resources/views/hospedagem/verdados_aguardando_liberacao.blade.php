@@ -412,6 +412,11 @@
             </small>
         @endif
     </div>
+@else
+    <div class="alert alert-warning">
+        Não foi encontrado registro de pagamento para esta hospedagem.
+        Verifique o comprovante enviado antes de liberar a hospedagem.
+    </div>
 @endif
 
                    
