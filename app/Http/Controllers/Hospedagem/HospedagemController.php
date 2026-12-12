@@ -3491,7 +3491,7 @@ public function liberar_OLD_1(Request $request){
         // A hospedagem pode chegar à fila de liberação com comprovante anexado,
         // mas sem registro na tabela pagamento (fluxos antigos ou inconsistências).
         // A ausência desse registro não pode impedir a análise administrativa.
-        $ultimoPagamento = \\App\\Pagamento::where('hospedagem_id', $hospedagem->id)
+        $ultimoPagamento = \App\Pagamento::where('hospedagem_id', $hospedagem->id)
             ->orderBy('id', 'desc')
             ->first();
 
@@ -3514,7 +3514,7 @@ public function liberar_OLD_1(Request $request){
                 $ultimoPagamento->situacao = 'PAGO';
             }
         } else {
-            \\Log::warning('Hospedagem aguardando liberação sem registro de pagamento.', [
+            \Log::warning('Hospedagem aguardando liberação sem registro de pagamento.', [
                 'hospedagem_id' => $hospedagem->id,
             ]);
         }
