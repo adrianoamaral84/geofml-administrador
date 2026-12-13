@@ -212,15 +212,22 @@
                                 @enderror
                             </div>
 
-                              <div class="col-sm-4 col-md-4 col-lg-4 form-group">
-                                <input type="hidden" name="cidade" id="cidade" value="{{ ($user->cidade_id) ? $user->cidade_id : old('cidade') }}">
-                                
-                                <input type="hidden" name="cidadee" id="cidadee" value="{{ ($user->cidade_id) ? $user->cidade_id : old('cidade') }}">
-                                
+                            <div class="col-sm-4 col-md-4 col-lg-4 form-group">
+                                <input
+                                    type="hidden"
+                                    id="cidade_selecionada"
+                                    value="{{ old('cidade', $user->cidade_id) }}"
+                                >
+
                                 <label class="control-label">{{ __('Cidade') }}</label>
-                                <select name="cidade" id="cidade" required="required" class="custom-select mr-sm-2 @error('cidade') is-invalid @enderror" autocomplete="off">
-                                <option value="">Selecione Cidade</option>
-                                   
+                                <select
+                                    name="cidade"
+                                    id="cidade"
+                                    required
+                                    class="custom-select mr-sm-2 @error('cidade') is-invalid @enderror"
+                                    autocomplete="off"
+                                >
+                                    <option value="">Selecione Cidade</option>
                                 </select>
 
                                 @error('cidade')
@@ -231,13 +238,21 @@
                             </div>
 
                             <div class="col-sm-4 col-md-4 col-lg-4 form-group">
-                          
-                                <input type="hidden" name="om" value="{{$user->om_id}}">
+                                <input
+                                    type="hidden"
+                                    id="om_selecionada"
+                                    value="{{ old('om', $user->om_id) }}"
+                                >
+
                                 <label class="control-label">{{ __('OM') }}</label>
-                                <select name="om" id="om" required="required" class="custom-select mr-sm-2 @error('om') is-invalid @enderror" autocomplete="off">
-                                
-                                
-                                                       
+                                <select
+                                    name="om"
+                                    id="om"
+                                    required
+                                    class="custom-select mr-sm-2 @error('om') is-invalid @enderror"
+                                    autocomplete="off"
+                                >
+                                    <option value="">Selecione primeiro uma cidade</option>
                                 </select>
 
                                 @error('om')
