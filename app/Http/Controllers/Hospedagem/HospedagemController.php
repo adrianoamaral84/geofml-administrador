@@ -3613,7 +3613,17 @@ public function liberar_OLD_1(Request $request){
 
 
        
-            // $alert já foi definido acima, inclusive quando não há pagamento.
+            if ($ultimoPagamento && in_array($ultimoPagamento->situacao, [
+                'CONCLUIDO',
+                'PAGO',
+                'PAGAMENTO_CONCLUIDO',
+            ], true)) {
+                $alert = "success";
+                $ultimoPagamento->situacao = "PAGO";
+            } else {
+                // Sem registro de pagamento ou pagamento ainda não concluído.
+                $alert = "warning";
+            }
 
 
          if($hospedagem->status == 4){
