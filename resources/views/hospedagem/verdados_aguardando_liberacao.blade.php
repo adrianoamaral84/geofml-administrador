@@ -414,8 +414,9 @@
     </div>
 @else
     <div class="alert alert-warning">
-        Não foi encontrado registro de pagamento para esta hospedagem.
-        Verifique o comprovante enviado antes de liberar a hospedagem.
+        <strong>Pagamento não localizado:</strong>
+        não existe registro financeiro vinculado a esta hospedagem.
+        O comprovante pode ser conferido, mas confirme a situação financeira antes de liberar a hospedagem.
     </div>
 @endif
 
