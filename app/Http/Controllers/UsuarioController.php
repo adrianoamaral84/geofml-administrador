@@ -1200,11 +1200,18 @@ if (
         $id = Crypt::decrypt($id);
         $user = User::find($id);
         $perfis = \App\Models\Role::all()->sortBy('ordem');
-        $oms = \App\GerenciarOm::all();
         $postos = \App\PostoGraduacao::all();
         $forcas = \App\Forca::all();
         $ufs = \App\Uf::all();
-        $cidades = \App\Cidade::all();
+
+        // Na edição, renderiza inicialmente apenas as cidades da UF
+        // e as OMs da cidade já vinculadas ao usuário.
+        $ufSelecionada = old('uf', $user->uf_id);
+        $cidadeSelecionada = old('cidade', $user->cidade_id);
+
+        $cidades = \App\Cidade::where('uf_id', $ufSelecionada)->get();
+        $oms = \App\GerenciarOm::where('cidade_id', $cidadeSelecionada)->get();
+
         $situacoes = \App\Situacao::all();
         $roles = \App\Models\Role::all();
         $id = Crypt::encrypt($id);
