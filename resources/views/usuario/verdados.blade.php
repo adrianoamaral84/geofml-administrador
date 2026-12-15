@@ -348,6 +348,14 @@
             autocomplete="off"
         >
             <option value="">Selecione Cidade</option>
+            @foreach($cidades as $cidade)
+                <option
+                    value="{{ $cidade->id }}"
+                    {{ old('cidade', $user->cidade_id) == $cidade->id ? 'selected' : '' }}
+                >
+                    {{ $cidade->descricao }}
+                </option>
+            @endforeach
         </select>
 
         @error('cidade')
@@ -377,6 +385,14 @@
             autocomplete="off"
         >
             <option value="">Selecione OM</option>
+            @foreach($oms as $om)
+                <option
+                    value="{{ $om->id }}"
+                    {{ old('om', $user->om_id) == $om->id ? 'selected' : '' }}
+                >
+                    {{ $om->sigla }}
+                </option>
+            @endforeach
         </select>
 
         @error('om')
