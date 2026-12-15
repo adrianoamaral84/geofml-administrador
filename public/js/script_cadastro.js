@@ -1005,6 +1005,31 @@ $(document).ready(function () {
         validaGrupo(grupoInicial, 'unidade');
     }
 
+    /*
+     * Restaura os vínculos iniciais após os demais scripts da página.
+     * O HTML do servidor já traz as opções corretas, mas outro script
+     * pode selecionar novamente os placeholders durante a inicialização.
+     */
+    window.setTimeout(function () {
+        var cidadeInicial = $('#cidade_selecionada').val();
+        var omInicial = $('#om_selecionada').val();
+
+        if (
+            cidadeInicial &&
+            $('#cidade option[value="' + cidadeInicial + '"]').length
+        ) {
+            $('#cidade').val(String(cidadeInicial));
+        }
+
+        if (
+            omInicial &&
+            $('#om option[value="' + omInicial + '"]').length
+        ) {
+            $('#om').val(String(omInicial));
+        }
+    }, 0);
+
+
     $('select[name="grupodestinacao"]').on(
         'change',
         function () {
