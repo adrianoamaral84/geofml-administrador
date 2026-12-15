@@ -943,27 +943,11 @@ $(document).ready(function () {
 
     /*
     |--------------------------------------------------------------------------
-    | CARREGAMENTO INICIAL: UF → CIDADE → OM
+    | UF → CIDADE → OM
     |--------------------------------------------------------------------------
+    | Os valores iniciais já vêm renderizados pelo Blade.
+    | AJAX é utilizado somente quando o usuário altera UF ou cidade.
     */
-
-    var ufInicial = $('#uf').val();
-
-    if (ufInicial) {
-        validarUF(ufInicial);
-    } else {
-        $('#cidade')
-            .empty()
-            .append('<option value="">Selecione Cidade</option>');
-
-        $('#om')
-            .empty()
-            .append(
-                '<option value="">' +
-                    'Selecione primeiro uma cidade' +
-                '</option>'
-            );
-    }
 
 
     /*
