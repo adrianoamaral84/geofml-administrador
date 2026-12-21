@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     //return redirect(route('login'));
     //dd('home');
-    return redirect(route('home'));   
+    return redirect(route('home'));
 });
 
 Route::get('/home', 'HomeController@homehome')->name('home.home');
@@ -68,10 +68,10 @@ Route::post('/admin/pagamento/store', 'Pagamento\PagamentoController@store')->na
 Route::post('/admin/pagamento/update', 'Pagamento\PagamentoController@update')->name('pagamento.update');
 
 // UPLOAD
-Route::post('/upload', 'UsuarioController@upload')->name('upload');
-Route::post('testes', 'UsuarioController@testes')->name('testes');
+//Route::post('/upload', 'UsuarioController@upload')->name('upload');
+//Route::post('testes', 'UsuarioController@testes')->name('testes');
 
-// MAIL 
+// MAIL
 Route::get('/envio/confirmacao/hospedagem/{id}', 'Mail\MailController@confirmacaoHospedagem')->name('envia.confirmacao.hospedagem');
 Route::get('/mailable', function () {
     $hospede = App\Hospede::where('id', 170)->with('user')->with('tipouh')->first();
@@ -121,7 +121,7 @@ Route::post('/user/create/new', 'HomeController@UserCreateNew')->name('usuario.c
 
 // Carrega uma combo a partir do id selecionado de outra combo
 Route::get('/cascade/carregarCidades/{id}','Cascade\CascadeController@carregarCidades');
-Route::get('/cascade/carregarOm/{id}','Cascade\CascadeController@carregarOm'); 
+Route::get('/cascade/carregarOm/{id}','Cascade\CascadeController@carregarOm');
 Route::get('/cascade/carregarPosto/{id}','Cascade\CascadeController@carregarPosto'); // Carrega as cidades a partir de uma UF informada Carrega as cidades a partir de uma UF informada
 Route::get('/cascade/carregarPostoSituacao/{id}','Cascade\CascadeController@carregarPostoSituacao'); // Carrega as cidades a partir de uma UF informada Carrega as cidades a partir de uma UF informada
 Route::get('/cascade/carregarPostoSituacao/all/{id}','Cascade\CascadeController@carregarPostoSituacaoTodos'); // Carrega as cidades a partir de uma UF informada Carrega as cidades a partir de uma UF informada
@@ -156,7 +156,7 @@ Route::prefix('administrador')->group(function(){
 Route::group(['middleware'=>['role:administrador_geral']], function () {
 
 	//Route::get('profile', 'UsuarioController@showProfile')->name('profile');
-}); 
+});
 
 Route::get('profile', 'UsuarioController@showProfile')->name('profile');
 
@@ -169,14 +169,14 @@ Route::prefix('hospede')->group(function(){
 	//Route::get('/solicitarinscricao/edita/{id}', 'Hospede\HospedeController@solicitarinscricaoEditNOVO')->name('hospede.solicitarinscricao.edit');
 	Route::post('/solicitarinscricao/edita/confirmar', 'Hospede\HospedeController@solicitarinscricaoEditConfirmar')->name('hospede.edita.confirmar');
 	//Route::post('/solicitarinscricao/edita/confirmar', 'Hospede\HospedeController@solicitarinscricaoEditConfirmarNOVO')->name('hospede.edita.confirmar');
-	
+
 	Route::get('/pedido', 'Pedidos\PedidosController@chamaFormularioPedido')->name('hospede.solicitarinscricao');
 	Route::post('/pedido/confirmar', 'Pedidos\PedidosController@confimrarPedido')->name('hospede.confirmar');
 	Route::post('/pedido/store', 'Pedidos\PedidosController@store')->name('hospede.store');
 	Route::get('/pedido/edita/{id}', 'EditarPedido\EditarPedidoController@index')->name('hospede.solicitarinscricao.edit');
 	Route::post('/pedido/edita/confirmar', 'EditarPedido\EditarPedidoController@confirmaEdicao')->name('hospede.edita.confirmar');
 	Route::post('/pedido/edita/store', 'EditarPedido\EditarPedidoController@gravaEdicao')->name('hospede.storeEdit.edita');
-	
+
 
 
 
@@ -187,7 +187,7 @@ Route::prefix('hospede')->group(function(){
 
 	//Route::get('/store/edita', 'Hospede\HospedeController@storeEdit')->name('hospede.storeEdit.edita');
 	//Route::post('/store/edita', 'Hospede\HospedeController@storeEdit')->name('hospede.storeEdit.edita');
-	
+
 
 	//Route::post('/confirmar', 'Hospede\HospedeController@ConfirmarDadosAntigo')->name('hospede.confirmar');
 	Route::get('/meuspedidos', 'Hospede\HospedeController@meuspedidos')->name('hospede.meuspedidos');
@@ -197,7 +197,7 @@ Route::prefix('hospede')->group(function(){
 	Route::get('/checkout/{id}/{hospede}', 'Hospede\HospedeController@checkout')->name('hospede.checkout');
 	Route::get('/cancelar/hospedagem/{id}', 'Hospede\HospedeController@cancelarhospedagem')->name('cancelar.hospedagem');
 	Route::post('/uploadrecibo', 'Hospede\HospedeController@uploadComprovantePagamento')->name('hospede.uploadrecibo');
-	
+
 
 
 });
@@ -205,7 +205,7 @@ Route::prefix('hospede')->group(function(){
 
 /* 	ROTAS USUARIO*/
 Route::prefix('usuario')->group(function(){
-	
+
 	Route::get('/mecenas', 'UsuarioController@mecenas')
     ->name('user.mecenas');
 
@@ -265,7 +265,7 @@ Route::get(
 		// FIM CALENDARIO
 
 
-		
+
 
 
 
@@ -275,20 +275,20 @@ Route::get(
 		/* HOSPEDAGEM */
 		Route::get('/aguardando/index', 'Hospedagem\HospedagemController@index')->name('hospedagem.index');
 
-		
+
 		Route::prefix('distribuicao')->group(function(){
 		// DITRIBUIÇÃO
 		Route::get('/gen', 'Hospedagem\HospedagemController@distribuicaoGen')->name('hospedagem.distribuicao.gen');
 		Route::get('/ofsup', 'Hospedagem\HospedagemController@distribuicaoOfSup')->name('hospedagem.distribuicao.ofsup');
 		Route::get('/capten', 'Hospedagem\HospedagemController@distribuicaoCapTen')->name('hospedagem.distribuicao.capten');
 		Route::get('/subten', 'Hospedagem\HospedagemController@distribuicaoSubSgt')->name('hospedagem.distribuicao.subten');
-		
+
 		Route::get('/motorhome', 'Hospedagem\HospedagemController@distribuicaoMotorhomeCamping')->name('hospedagem.distribuicao.motorhome');
-		
+
 		Route::get('/camping', 'Hospedagem\HospedagemController@distribuicaoCamping')->name('hospedagem.distribuicao.camping');
 		//
 		});
-		
+
 		Route::get('/edit/bloqueio/{id}', 'ConfigurarHospedagem\ConfigurarHospedagemController@edit')->name('configurarhospedagem.edit');
 		Route::get('/create', 'ConfigurarHospedagem\ConfigurarHospedagemController@create')->name('configurarhospedagem.create');
 		Route::post('/store', 'ConfigurarHospedagem\ConfigurarHospedagemController@store')->name('configurarhospedagem.store');
@@ -317,7 +317,7 @@ Route::get(
 		/* RELATORIO */
 		Route::get('/verdados/{id}', 'Relatorio\RelatorioController@verdados')->name('relatorio.verdados');
 		Route::post('/atualizar/', 'Relatorio\RelatorioController@atualizar')->name('relatorio.atualizar');
-		
+
 		Route::get('/index', 'Relatorio\RelatorioController@index')->name('relatorio.index');
 		Route::get('/view', 'Relatorio\RelatorioController@view')->name('relatorio.view');
 		Route::post('/view', 'Relatorio\RelatorioController@view')->name('relatorio.view');
@@ -357,7 +357,7 @@ Route::get(
 			Route::post('/{id}/delete', 'Temporada\TemporadaController@delete')->name('temporada.delete');
 		});
 
-		
+
 
 		/* HORARIO */
 		Route::prefix('horario')->group(function(){
@@ -365,7 +365,7 @@ Route::get(
 			Route::get('/', 'Horario\HorarioController@index')->name('horario.index');
 			Route::get('/{id}/edit', 'Horario\HorarioController@edit')->name('horario.edit');
 			Route::post('/update', 'Horario\HorarioController@update')->name('horario.update');
-			
+
 		});
 
 		/* DADOS GERAIS */
@@ -379,7 +379,7 @@ Route::get(
 			Route::get('/{id}/delete', 'DadosGerais\DadosGeraisController@delete')->name('dadosgerais.delete');
 			Route::post('/{id}/delete', 'DadosGerais\DadosGeraisController@delete')->name('dadosgerais.delete');
 		});
-		
+
 			/** GUARNICOES */
 			Route::get('/guarnicao', 'Guarnicao\GuarnicaoController@index')->name('guarnicao.index');
 			Route::post('/guarnicao', 'Guarnicao\GuarnicaoController@index')->name('guarnicao.index');
@@ -389,7 +389,7 @@ Route::get(
 			Route::post('/guarnicao/update', 'Guarnicao\GuarnicaoController@update')->name('guarnicao.update');
 			Route::get('/guarnicao/{id}/destroy', 'Guarnicao\GuarnicaoController@destroy')->name('guarnicao.destroy');
 			/* FIM GUARNICOES */
-			
+
 			/** ROTAS UF */
 			Route::get('/uf', 'Uf\UfController@index')->name('indexuf');
 			Route::post('/uf', 'Uf\UfController@index')->name('indexuf');
@@ -432,7 +432,7 @@ Route::get(
 			Route::post('/postograduacao/create', 'PostoGraduacao\PostoGraduacaoController@create')->name('postograduacao.create');
 			Route::get('/postograduacao/{id}/destroy', 'PostoGraduacao\PostoGraduacaoController@destroy')->name('postograduacao.destroy');
 			Route::get('/postograduacao/list', 'PostoGraduacao\PostoGraduacaoController@list')->name('postograduacao.list');
-			
+
 			/* FIM POSTO GRADUACAO */
 
 			/*** Gerenciar OM */
@@ -448,28 +448,31 @@ Route::get(
 			/* Gerenciar OM */
 
 	});
-	
+
 	/* ROTA USUARIOS */
 	Route::prefix('usuarios')->group(function(){
-		
+
 	Route::get(
     '/consulta-pttc',
     'ConsultaPttc\ConsultaPttcController@index'
 )->name('consulta.pttc.index');
 
-		Route::get('/consulta','ConsultaUsuario\ConsultaUsuarioController@index')->name('consulta.usuario.index');	
+		Route::get('/consulta','ConsultaUsuario\ConsultaUsuarioController@index')->name('consulta.usuario.index');
 		Route::get('/solicitacoes/list', 'HomeController@listaPedidos')->name('lista.pedidos');
 		Route::get('/list', 'UsuarioController@index')->name('user.index');
 		Route::get('/list/inativos', 'UsuarioController@ListaInativos')->name('user.list.inativos');
-		Route::get('/precadastro/lista', 'UsuarioController@precadastroLista')->name('user.precadastro.lista');		
+		Route::get('/precadastro/lista', 'UsuarioController@precadastroLista')->name('user.precadastro.lista');
 		Route::get('/cadastra', 'UsuarioController@showFormNewUser')->name('usuario.novo');
 		Route::get('/{id}/index', 'UsuarioController@verDados')->name('usuario.verdados');
 		Route::get('/{id}/index/aguardando', 'UsuarioController@verDadosAguardando')->name('usuario.verdados.aguardando');
 		Route::get('/negados', 'UsuarioController@usuariosNegados')->name('usuarios.negados');
 		Route::get('/delete/{id}', 'UsuarioController@deleteUsuario')->name('delete.user');
 		Route::get('/documentos/vencidos', 'UsuarioController@documentosVencidos')->name('documentos.vencidos');
-		Route::get('/ver/documento/{id}/{doc}/{tipo}/arquivo', 'UsuarioController@verDocumento')->name('documentos.verdocumento');
-		
+		Route::get('/ver/documento/{id}/{doc}/{tipo}/arquivo', 'UsuarioController@verDocumento')
+            ->middleware('auth')
+            ->name('documentos.verdocumento');
+
+
 		Route::post('/envia/doc', 'UsuarioController@enviaDoc')->name('usuario.envidoc');
 
 
@@ -495,17 +498,17 @@ Route::post(
 
 
 		//Route::post('/delete/{id}', 'UsuarioController@deleteUsuario')->name('delete.user');
-		
+
 		/* ATUALIZA DADOS USUARIO */
 		//Route::get('/update', 'HomeController@atualizaDadosUsuario')->name('atualiza.dados.usuario');
 		Route::post('/update', 'HomeController@atualizaDadosUsuario')->name('atualiza.dados.usuario');
 	});
-	
+
 	/* ROTA HABITACAO */
 	Route::prefix('habitacao')->group(function(){
 		/* TARIFAS */
 		Route::prefix('tarifas')->group(function(){
-		
+
 			Route::get('/', 'Tarifas\TarifasUndController@index')->name('tarifas.index');
 			Route::get('/{id}/edit', 'Tarifas\TarifasUndController@edit')->name('tarifas.edit');
 			Route::post('/update', 'Tarifas\TarifasUndController@update')->name('tarifas.update');
@@ -513,11 +516,11 @@ Route::post(
 			Route::post('/store', 'Tarifas\TarifasUndController@store')->name('tarifas.store');
 			Route::get('/{id}/delete', 'Tarifas\TarifasUndController@delete')->name('tarifas.delete');
 			Route::post('/{id}/delete', 'Tarifas\TarifasUndController@delete')->name('tarifas.delete');
-		
+
 		});
 		/* TARIFAS EXTRAS*/
 		Route::prefix('tarifasextras')->group(function(){
-		
+
 			Route::get('/', 'TarifaExtra\TarifaExtraController@index')->name('tarifaextra.index');
 			Route::get('/{id}/edit', 'TarifaExtra\TarifaExtraController@edit')->name('tarifaextra.edit');
 			Route::post('/update', 'TarifaExtra\TarifaExtraController@update')->name('tarifaextra.update');
@@ -525,11 +528,11 @@ Route::post(
 			Route::post('/store', 'TarifaExtra\TarifaExtraController@store')->name('tarifaextra.store');
 			Route::get('/{id}/delete', 'TarifaExtra\TarifaExtraController@delete')->name('tarifaextra.delete');
 			Route::post('/{id}/delete', 'TarifaExtra\TarifaExtraController@delete')->name('tarifaextra.delete');
-		
+
 		});
 		/* TIPO UNIDADE HABITACIONAL */
 		Route::prefix('tipouh')->group(function(){
-		
+
 			Route::get('/', 'TipoUndHab\TipoUndHabController@index')->name('habitacao.index');
 			Route::get('/{id}/edit', 'TipoUndHab\TipoUndHabController@edit')->name('habitacao.edit');
 			Route::post('/update', 'TipoUndHab\TipoUndHabController@update')->name('habitacao.update');
@@ -537,12 +540,12 @@ Route::post(
 			Route::post('/store', 'TipoUndHab\TipoUndHabController@store')->name('habitacao.store');
 			Route::get('/{id}/delete', 'TipoUndHab\TipoUndHabController@delete')->name('habitacao.delete');
 			Route::post('/{id}/delete', 'TipoUndHab\TipoUndHabController@delete')->name('habitacao.delete');
-		
+
 		});
 
 		/* CLASSE HABITACIONAL */
 		Route::prefix('classe_habitacional')->group(function(){
-		
+
 			Route::get('/', 'ClasseHabitacional\ClasseHabitacionalController@index')->name('classehabitacao.index');
 			Route::get('/{id}/edit', 'ClasseHabitacional\ClasseHabitacionalController@edit')->name('classehabitacao.edit');
 			Route::post('/update', 'ClasseHabitacional\ClasseHabitacionalController@update')->name('classehabitacao.update');
@@ -550,12 +553,12 @@ Route::post(
 			Route::post('/store', 'ClasseHabitacional\ClasseHabitacionalController@store')->name('classehabitacao.store');
 			Route::get('/{id}/delete', 'ClasseHabitacional\ClasseHabitacionalController@delete')->name('classehabitacao.delete');
 			Route::post('/{id}/delete', 'ClasseHabitacional\ClasseHabitacionalController@delete')->name('classehabitacao.delete');
-		
+
 		});
 
 		/* GRUPO DESTINACAO */
 		Route::prefix('grupo_destinacao')->group(function(){
-		
+
 			Route::get('/', 'GrupoDestinacao\GrupoDestinacaoController@index')->name('grupo_destinacao.index');
 			Route::get('/{id}/edit', 'GrupoDestinacao\GrupoDestinacaoController@edit')->name('grupo_destinacao.edit');
 			Route::post('/update', 'GrupoDestinacao\GrupoDestinacaoController@update')->name('grupo_destinacao.update');
@@ -563,13 +566,13 @@ Route::post(
 			Route::post('/store', 'GrupoDestinacao\GrupoDestinacaoController@store')->name('grupo_destinacao.store');
 			Route::get('/{id}/delete', 'GrupoDestinacao\GrupoDestinacaoController@delete')->name('grupo_destinacao.delete');
 			Route::post('/{id}/delete', 'GrupoDestinacao\GrupoDestinacaoController@delete')->name('grupo_destinacao.delete');
-		
+
 		});
 
 
 		/* GRUPO TARIFA */
 		Route::prefix('grupo_tarifa')->group(function(){
-		
+
 			Route::get('/', 'GrupoTarifa\GrupoTarifaController@index')->name('grupo_tarifa.index');
 			Route::get('/{id}/edit', 'GrupoTarifa\GrupoTarifaController@edit')->name('grupo_tarifa.edit');
 			Route::post('/update', 'GrupoTarifa\GrupoTarifaController@update')->name('grupo_tarifa.update');
@@ -577,13 +580,13 @@ Route::post(
 			Route::post('/store', 'GrupoTarifa\GrupoTarifaController@store')->name('grupo_tarifa.store');
 			Route::get('/{id}/delete', 'GrupoTarifa\GrupoTarifaController@delete')->name('grupo_tarifa.delete');
 			Route::post('/{id}/delete', 'GrupoTarifa\GrupoTarifaController@delete')->name('grupo_tarifa.delete');
-		
+
 		});
 
 		/* UNIDADE HABITACIONAL */
-		
+
 		Route::prefix('unidadehabitacional')->group(function(){
-		
+
 			Route::get('/', 'UnidadeHabitacional\UnidadeHabitacionalController@index')->name('uh.index');
 			Route::get('/{id}/edit', 'UnidadeHabitacional\UnidadeHabitacionalController@edit')->name('uh.edit');
 			Route::post('/update', 'UnidadeHabitacional\UnidadeHabitacionalController@update')->name('uh.update');
@@ -591,9 +594,9 @@ Route::post(
 			Route::post('/store', 'UnidadeHabitacional\UnidadeHabitacionalController@store')->name('uh.store');
 			Route::get('/{id}/delete', 'UnidadeHabitacional\UnidadeHabitacionalController@delete')->name('uh.delete');
 			Route::post('/{id}/delete', 'UnidadeHabitacional\UnidadeHabitacionalController@delete')->name('uh.delete');
-		
+
 		});
-		
+
 	});
 
 	/* USUARIOS */
@@ -609,7 +612,7 @@ Route::post(
 	//Route::get('/profile', 'UsuarioController@showProfile')->name('profile');
 	Route::get('profile/{id}/show', 'UsuarioController@showProfile')->name('profile.user');
 	Route::post('editProfile', 'UsuarioController@editProfile')->name('editProfile');
-	
+
 	// Alteração de senha
 	Route::get('senha', 'UsuarioController@showSenha')->name('senha');
 	Route::post('editarSenha', 'UsuarioController@editarSenha')->name('editarSenha');
@@ -754,7 +757,7 @@ Route::post(
 	Route::get('/email/gerenciar', 'GerenciarEmails\GerenciaEmailController@index')->name('email.index');
 	Route::get('/email/editar/{id}', 'GerenciarEmails\GerenciaEmailController@editar')->name('email.editar');
 	Route::post('/email/atualizar', 'GerenciarEmails\GerenciaEmailController@atualizar')->name('email.atualizar');
-	
+
 	Route::get('/email/gerenciar/assinatura', 'Assinatura\AssinaturaController@index')->name('assinatura.index');
 	Route::get('/email/gerenciar/assinatura/{id}/edit', 'Assinatura\AssinaturaController@edit')->name('assinatura.edit');
 	Route::post('/email/gerenciar/assinatura/update', 'Assinatura\AssinaturaController@update')->name('assinatura.update');
@@ -762,7 +765,7 @@ Route::post(
 	Route::post('/email/gerenciar/assinatura/store', 'Assinatura\AssinaturaController@store')->name('assinatura.store');
 	Route::get('/email/gerenciar/assinatura/{id}/delete', 'Assinatura\AssinaturaController@delete')->name('assinatura.delete');
 	Route::post('/email/gerenciar/assinatura/{id}/delete', 'Assinatura\AssinaturaController@delete')->name('assinatura.delete');
-	
+
 
 
 

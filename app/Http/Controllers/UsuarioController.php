@@ -26,7 +26,7 @@ class UsuarioController extends Controller
     public function __construct()
     {
         $this->middleware('auth');
-       
+
     }
 
     /**
@@ -35,7 +35,7 @@ class UsuarioController extends Controller
      * @return \Illuminate\Http\Response
      */
 
-    
+
    /* public function index(Request $request) {
         /*
         if(!Auth::user()->hasRole('administrador_geral')){
@@ -47,9 +47,9 @@ class UsuarioController extends Controller
       /*  $menuAtivo = "usuarios";
         $user = Auth::user();
         if(auth()->user()->hasRole('administrador_especial')) {
-            
+
             $consulta = User::where('status', 1)
-            ->paginate(50);          
+            ->paginate(50);
             $search = '';
             return view('usuario.consulta', compact('menuAtivo', 'consulta'));
 
@@ -61,13 +61,13 @@ class UsuarioController extends Controller
             //->join('role_user', '=', '')
             //->select('name', 'status')
             //->get();
-            
+
             $consulta = \App\User::where('status', 1)
             ->select('id', 'name', 'cpf', 'status')
             //->with('roles')
 
             //->with(['roles' => function ($query) {
-              //  $query->select('display_name');    
+              //  $query->select('display_name');
             //}])
             //->select('name', 'cpf', 'status', 'roles:display_name')
             //->limit(10)
@@ -84,33 +84,33 @@ class UsuarioController extends Controller
             $consulta = User::whereRoleIs('atendente')->paginate(20);
             //dd($consulta);
             return view('usuario.consulta', compact('menuAtivo', 'consulta', 'search'));
-        
+
         }elseif (auth()->user()->hasRole('hospede')){
-            
+
             abort(403, "Desculpa, você não tem autorização!");
             $consulta = User::whereRoleIs('hospede')->get();
             return view('usuario.consulta', compact('menuAtivo', 'consulta', 'search'));
-        
+
         }elseif (auth()->user()->hasRole('auxiliar_administrador_geral')){
-            
+
             //abort(403, "Desculpa, você não tem autorização!");
             $consulta = \App\User::where('status', 1)
             ->select('id', 'name', 'cpf', 'status')
             ->get();
             return view('usuario.consulta', compact('menuAtivo', 'consulta'));
-        
+
         }elseif (auth()->user()->hasRole('administrador')){
-            
+
 
             $consulta = \App\User::where('status', 1)
             ->select('id', 'name', 'cpf', 'status')
             ->get();
             return view('usuario.consulta', compact('menuAtivo', 'consulta'));
-        
+
         }else{
             abort(403, "Desculpa, você não tem autorização!");
         }
-        
+
         //return view('usuario.consulta', compact('menuAtivo', 'consulta', 'search'));
         } */
 
@@ -137,7 +137,7 @@ class UsuarioController extends Controller
 
     if (!empty($search)) {
         $termo = $search;
-        
+
         // Remove caracteres de formatação (ponto, traço) do CPF digitado pelo usuário
         // para buscar no banco (assumindo que o CPF está armazenado sem formatação)
         $termo_limpo = preg_replace('/[^0-9]/', '', $termo);
@@ -145,12 +145,12 @@ class UsuarioController extends Controller
        // Verifica se o termo limpo é numérico e tem comprimento suficiente para ser um CPF (pelo menos 5 dígitos)
         // Isso nos permite decidir se a busca é por NOME ou CPF, contornando o bug do OR com COLLATE.
         if (is_numeric($termo_limpo) && strlen($termo_limpo) >= 5) {
-            
+
             // Se for numérico, assume que é uma busca por CPF
             $query->where('cpf', 'LIKE', '%' . $termo_limpo . '%');
-            
+
         } else {
-            
+
             // Se for texto (Nome), aplica a busca insensível a acentos (COLLATE)
             // Esta cláusula AGORA FUNCIONARÁ, pois não está dentro de um OR agrupado que a estava quebrando
             $query->whereRaw("name COLLATE utf8_general_ci LIKE ?", ['%' . $termo . '%']);
@@ -160,8 +160,8 @@ class UsuarioController extends Controller
 
 
     if(auth()->user()->hasRole('administrador_especial')) {
-        
-        $consulta = $query->paginate(50);          
+
+        $consulta = $query->paginate(50);
         // Garantindo que a variável $search seja passada para repopular o campo
         return view('usuario.consulta', compact('menuAtivo', 'consulta', 'search'));
 
@@ -175,20 +175,20 @@ class UsuarioController extends Controller
         //->get();
 
         //dd('adm geral');
-        
+
 
 
 //dd("Estou usando a nova lógica de pesquisa!");
  // ADICIONE ESTA LINHA TEMPORARIAMENTE PARA TESTAR
  //dd($query->toSql()); // Isso irá mostrar o comando SQL que está sendo executado
 //dd($query->toSql(), $query->getBindings());
-        
-        
+
+
         $consulta = $query->select('id', 'name', 'cpf', 'status')
         //->with('roles')
 
         //->with(['roles' => function ($query) {
-          //  $query->select('display_name');    
+          //  $query->select('display_name');
         //}])
         //->select('name', 'cpf', 'status', 'roles:display_name')
         //->limit(10)
@@ -203,7 +203,7 @@ class UsuarioController extends Controller
 
     }elseif (auth()->user()->hasRole('atendente')){
         abort(403, "Desculpa, você não tem autorização!");
-        
+
         // Mantendo a lógica original (whereRoleIs) e adicionando o filtro de pesquisa, se houver
         $consulta = User::whereRoleIs('atendente')
             ->when(!empty($search), function ($q) use ($search) {
@@ -213,38 +213,38 @@ class UsuarioController extends Controller
 
         //dd($consulta);
         return view('usuario.consulta', compact('menuAtivo', 'consulta', 'search'));
-    
+
     }elseif (auth()->user()->hasRole('hospede')){
-        
+
         abort(403, "Desculpa, você não tem autorização!");
-        
+
         // Mantendo a lógica original (whereRoleIs) e adicionando o filtro de pesquisa, se houver
         $consulta = User::whereRoleIs('hospede')
             ->when(!empty($search), function ($q) use ($search) {
                 $q->whereRaw("name COLLATE utf8_general_ci LIKE ?", ['%' . $search . '%']);
             })
             ->get();
-        
+
         return view('usuario.consulta', compact('menuAtivo', 'consulta', 'search'));
-    
+
     }elseif (auth()->user()->hasRole('auxiliar_administrador_geral')){
-        
+
         //abort(403, "Desculpa, você não tem autorização!");
         $consulta = $query->select('id', 'name', 'cpf', 'status')
         ->get();
         return view('usuario.consulta', compact('menuAtivo', 'consulta', 'search')); // Passando $search
-    
+
     }elseif (auth()->user()->hasRole('administrador')){
-        
+
 
         $consulta = $query->select('id', 'name', 'cpf', 'status')
         ->get();
         return view('usuario.consulta', compact('menuAtivo', 'consulta', 'search')); // Passando $search
-    
+
     }else{
         abort(403, "Desculpa, você não tem autorização!");
     }
-    
+
     //return view('usuario.consulta', compact('menuAtivo', 'consulta', 'search'));
 }
 
@@ -270,8 +270,8 @@ class UsuarioController extends Controller
         $cidades = \App\Cidade::all();
         $situacoes = \App\Situacao::all();
         $nivels = \App\Nivel::all();
-       
-        
+
+
         $menuAtivo = "usuarios";
         return view('usuario.novo', compact('menuAtivo', 'perfis', 'oms', 'postos', 'forcas', 'ufs', 'cidades', 'situacoes', 'nivels'));
     }
@@ -280,7 +280,7 @@ class UsuarioController extends Controller
 
     public function changeStatus($id){
         $usuario = User::find($id);
-        
+
         if ($usuario->status == 1) {
             //$this->saveLog(Config::get('constants.msgLog.usuarioInativado'), Route::currentRouteName(), null, null, null);
             $acao = "Usuário inativado ";
@@ -288,9 +288,9 @@ class UsuarioController extends Controller
             //$this->saveLog(Config::get('constants.msgLog.usuarioAtivado'), Route::currentRouteName(), null, null, null);
             $acao = "Usuário ativado ";
         }
-        
+
         User::changeStatus($id);
-        
+
         \Session::flash('message', ['msg'=>"$acao com sucesso.", 'class'=>'success']);
         return redirect()->route('user.index');
     }
@@ -306,13 +306,13 @@ class UsuarioController extends Controller
             abort(403, "Desculpa, você não tem autorização!");
         }
         */
-        
+
         $menuAtivo = "";
         if($id)
         {
         $id = Crypt::decrypt($id);
         $user = \App\User::find($id);
-        //dd($usuario);   
+        //dd($usuario);
         }else{
         $user = Auth::user();
         }
@@ -344,21 +344,21 @@ class UsuarioController extends Controller
         return view('usuario.profile', compact('menuAtivo', 'user', 'perfis', 'oms', 'postos', 'id', 'ufs', 'cidades', 'situacoes', 'forcas', 'nivels', 'hoje', 'min', 'docFrente', 'docVerso'));
     }
 
-    public function resetSenha($id = null) {
+    /*public function resetSenha($id = null) {
 
-      
-    
+
+
         $menuAtivo = "";
 
         if($id)
         {
         $id = Crypt::decrypt($id);
         $user = \App\User::find($id);
-        //dd($user);   
+        //dd($user);
         }else{
         $user = Auth::user();
         }
-        
+
         $cpf = bcrypt($user->cpf);
         //dd($cpf);
         //$usuario = Auth::user();
@@ -382,8 +382,8 @@ class UsuarioController extends Controller
             abort(403, "Desculpa, você não tem autorização!");
         }
         */
-       
-        \Session::flash('message', ['msg'=>'Senha resetada para o CPF com sucesso.', 'class'=>'success']);
+
+        /*\Session::flash('message', ['msg'=>'Senha resetada para o CPF com sucesso.', 'class'=>'success']);
 
         return redirect()->back();
         //return view('usuario.verdados', compact('user', 'perfis', 'oms', 'postos', 'forcas', 'ufs', 'cidades', 'situacoes', 'nivels'));
@@ -395,7 +395,34 @@ class UsuarioController extends Controller
         //dd(Auth::user());
 
         //return view('usuario.verdados', compact('id'));
-    }      
+    //}
+
+    public function resetSenha($id = null)
+{
+    // Bloqueia imediatamente quem não é administrador
+    if (!\Gate::allows('isadministrador')) {
+        abort(403, 'Desculpa, você não tem autorização!');
+    }
+
+    if (!$id) {
+        abort(400, 'Identificador de usuário obrigatório.');
+    }
+
+    try {
+        $userId = Crypt::decrypt($id);
+    } catch (\Exception $e) {
+        abort(400, 'Identificador inválido.');
+    }
+
+    $user = \App\User::findOrFail($userId);
+    $user->password = bcrypt($user->cpf);
+    $user->save();
+
+    \Session::flash('message', ['msg' => 'Senha resetada para o CPF com sucesso.', 'class' => 'success']);
+
+    return redirect()->back();
+}
+
 
     public function editProfile(Request $request) {
 
@@ -410,9 +437,9 @@ class UsuarioController extends Controller
         if(!$request->hasFile('documento') and $request->hasFile('documento_verso')){
               return back()->withInput()->withErrors(['Falta um Arquivo!!']);
         }
-        
+
         if($request->hasFile('documento') and $request->hasFile('documento_verso')){
-           
+
         if(!$request->file('documento')->isValid() || !$request->file('documento_verso')->isValid()){
                return back()->withInput()->withErrors(['Arquivo Inválido!']);
                                                     }
@@ -425,40 +452,40 @@ class UsuarioController extends Controller
         }
 
         }
-        
+
         $dataForm = $request->all();
         $dataForm['pttc'] = (!isset($dataForm['pttc']))? 0 : 1;
 
-        
 
-        if (isset($request['cpf'])) 
+
+        if (isset($request['cpf']))
             $request['cpf'] = str_replace([".","-"], "", $request['cpf']);
 
-        if ($request['telefone'] != NULL) 
+        if ($request['telefone'] != NULL)
             $request['telefone'] = str_replace(["(",")"," ","-"], "", $request['telefone']);
 
-        if ($request['idtMil'] != NULL) 
+        if ($request['idtMil'] != NULL)
             $request['idtMil'] = str_replace([".","-"], "", $request['idtMil']);
 
         $customMessages = [
-            'nome.max' => 'Nome Guerra deve ter no max 100 caracteres',            
+            'nome.max' => 'Nome Guerra deve ter no max 100 caracteres',
             'nome.required' => 'Campo obrigatório',
 
-            
-            'email.max' => 'E-mail deve ter no max 100 caracteres',            
+
+            'email.max' => 'E-mail deve ter no max 100 caracteres',
             'email.required' => 'Campo obrigatório',
 
             'cpf.min' => 'CPF deve ter no min 10 caracteres',
-            'cpf.max' => 'CPF deve ter no max 11 caracteres',            
+            'cpf.max' => 'CPF deve ter no max 11 caracteres',
             'cpf.required' => 'Campo obrigatório',
 
-       
+
             'uf.required' => 'Campo obrigatório',
 
             'cidade.required' => 'Campo obrigatório',
             'mesAnoFinal.required_if' =>
             'O campo Mês/Ano Final é obrigatório quando PTTC estiver marcado.',
-            
+
             'mesAnoFinal.regex' =>
             'Informe o Mês/Ano Final no formato MM/AAAA.',
 
@@ -469,7 +496,7 @@ class UsuarioController extends Controller
             'telefone.required' => 'Campo obrigatório',
             'documento_verso.max' => 'O Documento Verso precisa ter máximo 4MB.',
             'documento.max' => 'O Documento Frente precisa ter máximo 4MB.',
-          
+
 
         ];
 
@@ -505,18 +532,18 @@ class UsuarioController extends Controller
         if(!$this->validarCPF($validatedData['cpf'])){
            // return back()->withInput()->withErrors(['CPF inválido.']);
         }
-        
+
         if(!$this->verificarCPFCadastrado($validatedData['cpf'], null, true)){
             return back()->withInput()->withErrors(['Este CPF já está cadastrado no sistema.']);
         }
-        
-        
+
+
         if(!$this->verificarEmailCadastrado($validatedData['email'], $validatedData['email'])){
             return back()->withInput()->withErrors(['Este E-mail já está cadastrado no sistema.']);
         }
-       
+
         $usuario =  Auth::user();
-        
+
          if($usuario->indeterminado != $request->indeterminado){
             $campos[] = "Trocou Indeterminado";
         }
@@ -535,11 +562,11 @@ class UsuarioController extends Controller
         if(!empty($validatedData['dtUltPromo'])){
         if($usuario->dtUltPromo != $validatedData['dtUltPromo']){
             $campos[] = "Trocou data última promoção: ".$validatedData['dtUltPromo'];
-            
+
         }
         }
          if($usuario->mecenas != $validatedData['mecenas']){
-          
+
                 $campos[] = "Trocou Mecenas";
         }
          if($usuario->mesAnoFinal != $validatedData['mesAnoFinal']){
@@ -549,7 +576,7 @@ class UsuarioController extends Controller
         if(!empty($validatedData['validade'])){
         if($usuario->validade != $validatedData['validade']){
             $campos[] = "Trocou a validade da IDT: ".$validatedData['validade'];
-            
+
         }
         }
 
@@ -580,7 +607,7 @@ class UsuarioController extends Controller
                 }
             }
         }
-    
+
 
         if($usuario->cidade_id != $validatedData['cidade']){
             $campos[] = "Trocou a Cidade";
@@ -594,7 +621,7 @@ class UsuarioController extends Controller
 
         if($usuario->telefone != $validatedData['telefone']){
             $campos[] = "Telefone: ".$validatedData['telefone'];
-            
+
         }
 
         $usuario->name = strtoupper($validatedData['nome']);
@@ -622,7 +649,7 @@ if (
 
 
         $usuario->indeterminado = (!isset($request->indeterminado))? 0 : 1;
-        
+
 
 
         if($request->nivel){
@@ -632,25 +659,25 @@ if (
         if($request->status == 6){
         $usuario->status = 3;
         }
-        
+
         $usuario->om_id = $validatedData['om'];
         $usuario->postograd_id = $request['posto'];
         $usuario->siape = $validatedData['siape'];
-    
+
         if(isset($validatedData['pttc']) == 1 and $validatedData['situacao'] == 2){
             $usuario->dtUltPromo = $validatedData['dtUltPromo'];
         }
         if($request->hasFile('documento') || $request->hasFile('documento_verso')){
-         
 
 
 
 
-   
+
+
             $campos[] = "Documento Frente";
             $campos[] = "Documento Verso";
-            
-   
+
+
         }
 
        if ($usuario->update()) {
@@ -732,7 +759,7 @@ if (
 
     return redirect()->back()->withInput();
 }
-        
+
         return redirect()->route('profile');
     }
 
@@ -749,7 +776,7 @@ if (
     public function showSenha() {
         $menuAtivo = "";
         return view('usuario.senha', compact('menuAtivo'));
-    }  
+    }
 
     public function editarSenha(Request $request) {
         $customMessages = [
@@ -791,39 +818,39 @@ if (
         $usuario->password = bcrypt($novaSenha);
         $usuario->update();
 
-        //$this->saveLog(Config::get('constants.msgLog.senhaAlterada'), Route::currentRouteName(), null, null, null);                            
+        //$this->saveLog(Config::get('constants.msgLog.senhaAlterada'), Route::currentRouteName(), null, null, null);
 
         \Session::flash('message', ['msg'=>'Senha alterada com sucesso.', 'class'=>'success']);
         return redirect()->route('senha');
     }
 
     public function salvarUsuario(Request $request){
-         
-        if (isset($request['cpf'])) 
+
+        if (isset($request['cpf']))
             $request['cpf'] = str_replace([".","-"], "", $request['cpf']);
 
-        if ($request['telefone'] != NULL) 
+        if ($request['telefone'] != NULL)
             $request['telefone'] = str_replace(["(",")"," ","-"], "", $request['telefone']);
 
-        if ($request['idtMil'] != NULL) 
+        if ($request['idtMil'] != NULL)
             $request['idtMil'] = str_replace([".","-"], "", $request['idtMil']);
 
 
         $customMessages = [
             'nome.min' => 'Nome deve ter no min 5 caracteres',
-            'nome.max' => 'Nome deve ter no max 100 caracteres',            
+            'nome.max' => 'Nome deve ter no max 100 caracteres',
             'nome.required' => 'Campo obrigatório',
 
             'nomeguerra.min' => 'Nome Guerra deve ter no min 2 caracteres',
-            'nomeguerra.max' => 'Nome Guerra deve ter no max 50 caracteres',            
+            'nomeguerra.max' => 'Nome Guerra deve ter no max 50 caracteres',
             'nomeguerra.required' => 'Campo obrigatório',
 
             'email.min' => 'E-mail deve ter no min 5 caracteres',
-            'email.max' => 'E-mail deve ter no max 100 caracteres',            
+            'email.max' => 'E-mail deve ter no max 100 caracteres',
             'email.required' => 'Campo obrigatório',
 
             'cpf.min' => 'CPF deve ter no min 10 caracteres',
-            'cpf.max' => 'CPF deve ter no max 11 caracteres',            
+            'cpf.max' => 'CPF deve ter no max 11 caracteres',
             'cpf.required' => 'Campo obrigatório',
 
             'perfil_id.required' => 'Campo obrigatório',
@@ -832,8 +859,8 @@ if (
             'posto.required' => 'Campo obrigatório',
 
             'idtMil.min' => 'Identidade Militar deve ter no min 10 caracteres',
-            'idtMil.max' => 'Identidade Militar deve ter no max 11 caracteres',            
-            
+            'idtMil.max' => 'Identidade Militar deve ter no max 11 caracteres',
+
         ];
         $validatedData = [
             'nome' => 'required|max:100|min:5',
@@ -848,15 +875,15 @@ if (
             'nomeguerra' => 'required|max:50|min:2',
             'om' => 'required',
             'posto' => 'required',
-            
+
 
         ];
-        
+
 
         //dd($request['idtMil']);
 
         $validatedData = $request->validate($validatedData, $customMessages);
-   
+
         if(!$this->validarCPF($validatedData['cpf'])){
             return back()->withInput()->withErrors(['CPF inválido.']);
         }
@@ -886,7 +913,7 @@ if (
         $usuario->status = 1;
         $usuario->save();
 
-       
+
         \Session::flash('message', ['msg'=>'Usuário adicionado com sucesso.', 'class'=>'success']);
         $menuAtivo = 'usuarios';
         return redirect()->route('user.index');
@@ -895,7 +922,7 @@ if (
 
 
     public function NovoUsuario(Request $request){
-        
+
         if($request->indeterminado == 1){
             $request->validade = null;
         }
@@ -907,7 +934,7 @@ if (
         }
 
         if($request->hasFile('documento') and $request->hasFile('documento_verso')){
-           
+
         if(!$request->file('documento')->isValid() || !$request->file('documento_verso')->isValid()){
                return back()->withInput()->withErrors(['Arquivo Inválido!']);
                                                     }
@@ -920,29 +947,29 @@ if (
         }
 
         }
-        
+
         $dataForm = $request->all();
         $dataForm['pttc'] = (!isset($dataForm['pttc']))? 0 : 1;
 
         //dd($dataForm['pttc']);
 
-        if (isset($request['cpf'])) 
+        if (isset($request['cpf']))
             $request['cpf'] = str_replace([".","-"], "", $request['cpf']);
 
-        if ($request['telefone'] != NULL) 
+        if ($request['telefone'] != NULL)
             $request['telefone'] = str_replace(["(",")"," ","-"], "", $request['telefone']);
 
-        if ($request['idtMil'] != NULL) 
+        if ($request['idtMil'] != NULL)
             $request['idtMil'] = str_replace([".","-"], "", $request['idtMil']);
-           
+
 
         $customMessages = [
-            'nome.max' => 'Nome deve ter no max 100 caracteres',            
+            'nome.max' => 'Nome deve ter no max 100 caracteres',
             'nome.required' => 'Campo obrigatório',
-            'email.max' => 'E-mail deve ter no max 100 caracteres',            
+            'email.max' => 'E-mail deve ter no max 100 caracteres',
             'email.required' => 'Campo obrigatório',
             'cpf.min' => 'CPF deve ter no min 10 caracteres',
-            'cpf.max' => 'CPF deve ter no max 11 caracteres',            
+            'cpf.max' => 'CPF deve ter no max 11 caracteres',
             'cpf.required' => 'Campo obrigatório',
             'uf.required' => 'Campo obrigatório',
             'cidade.required' => 'Campo obrigatório',
@@ -950,13 +977,13 @@ if (
             'idtMil.required' => 'Campo obrigatório',
             'mesAnoFinal.required_if' =>
     'O campo Mês/Ano Final é obrigatório quando PTTC estiver marcado.',
-            
+
 'mesAnoFinal.regex' =>
     'Informe o Mês/Ano Final no formato MM/AAAA.',
             'telefone.required' => 'Campo obrigatório',
             'documento_verso.max' => 'O Documento Verso precisa ter máximo 2mb.',
             'documento.max' => 'O Documento Frente precisa ter máximo 2mb.',
-          
+
 
         ];
 
@@ -985,24 +1012,24 @@ if (
 
         ]);
 
-        
+
         if(!$this->validarCPF($validatedData['cpf'])){
             return back()->withInput()->withErrors(['CPF inválido.']);
         }
-        
+
 
         if(!$this->verificarCPFCadastrado($validatedData['cpf'], null, true)){
             return back()->withInput()->withErrors(['Este CPF já está cadastrado no sistema.']);
         }
-        
-        
+
+
         if(!$this->verificarEmailCadastrado($validatedData['email']) ){
             return back()->withInput()->withErrors(['Este E-mail já está cadastrado no sistema.']);
         }
-        
-        
+
+
         //dd($validatedData['perfil_id']);
-        
+
         $usuario = new User();
         //dd($usuario);
         $usuario->name = strtoupper($validatedData['nome']);
@@ -1015,14 +1042,14 @@ if (
         $usuario->situacao_id = $validatedData['situacao'];
         $usuario->pttc = (!isset($validatedData['pttc']))? 0 : 1;
         $usuario->dtUltPromo = $request['dtUltPromo'];
-     
+
         $usuario->om_id = $request['om'];
         $usuario->nivel = $request['nivel'];
         $usuario->perfil_id = $validatedData['perfil_id'];
         $usuario->validade = $request->validade;
         $usuario->pttc = $request->has('pttc') ? 1 : 0;
-        
-        
+
+
 if (
     (int) $validatedData['situacao'] === 2 &&
     $request->has('pttc')
@@ -1042,7 +1069,7 @@ if (
         $usuario->password = Hash::make($usuario->cpf);
         $usuario->status = 1;
         $usuario->save();
-     
+
         $documentoService = new DocumentoService();
 
         if ($request->hasFile('documento')) {
@@ -1093,10 +1120,10 @@ if (
 
     return redirect()->back()->withInput();
 }
- 
 
-       
-        
+
+
+
     }
 
     public function showFormDetalhesUsuario($id){
@@ -1115,22 +1142,22 @@ if (
         } else {
             $comissao_id = Comissao::getIdByAuxiliarId(Auth::id());
         }
-                
+
         $processos = Processo::getByComissaoId($comissao_id);
         $menuAtivo = "usuarios";
-        
+
         return view('usuario.editar', compact('menuAtivo', 'usuario', 'processos', 'processosUsuario'));
     }
 
     public function editarUsuario(Request $request){
 
-        if (isset($request['cpf'])) 
+        if (isset($request['cpf']))
             $request['cpf'] = str_replace([".","-"], "", $request['cpf']);
 
-        if ($request['telefone'] != NULL) 
+        if ($request['telefone'] != NULL)
             $request['telefone'] = str_replace(["(",")"," ","-"], "", $request['telefone']);
 
-        if ($request['idtMil'] != NULL) 
+        if ($request['idtMil'] != NULL)
             $request['idtMil'] = str_replace([".","-"], "", $request['idtMil']);
 
         $validatedData = $request->validate([
@@ -1150,13 +1177,13 @@ if (
         if(!$this->validarCPF($validatedData['cpf'])){
             return back()->withInput()->withErrors(['CPF inválido.']);
         }
-        
+
 
         if(!$this->verificarCPFCadastrado($validatedData['cpf'], $usuario->id)){
             return back()->withInput()->withErrors(['Este CPF já está cadastrado no sistema.']);
         }
         */
-        
+
         // // Validação se e-mail já está cadastrado
         if(!$this->verificarEmailCadastrado($validatedData['email'], $usuario->id)){
             return back()->withInput()->withErrors(['Este E-mail já está cadastrado no sistema.']);
@@ -1185,7 +1212,7 @@ if (
             $integranteComissao->integrante_id = $usuario->id;
             $integranteComissao->processo_id = $value;
             $integranteComissao->save();
-        }   
+        }
 
         $descricao = "Edição de usuário: [".$usuario->nome." => ".$validatedData['nome'].",[".$usuario->email." => ".$validatedData['email'].",[".$usuario->cpf." => ".$validatedData['cpf'].",[".$usuario->idtMil." => ".$validatedData['idtMil'].",[".$usuario->om." => ".$validatedData['om'].",[".$usuario->secao." => ".$validatedData['secao'].",[".$usuario->telefone." => ".$validatedData['telefone']."]";
         $this->saveLog(Config::get('constants.msgLog.usuarioAlterado'), Route::currentRouteName(), null, null, $descricao);
@@ -1196,7 +1223,7 @@ if (
 
     public function verDados($id){
 
-        
+
         $id = Crypt::decrypt($id);
         $user = User::find($id);
         $perfis = \App\Models\Role::all()->sortBy('ordem');
@@ -1227,7 +1254,7 @@ if (
         $documentoService = new \App\Services\DocumentoService();
 
         $docFrente = $documentoService->obterFrente($user);
-        $docVerso = $documentoService->obterVerso($user); 
+        $docVerso = $documentoService->obterVerso($user);
         return view('usuario.verdados', compact('user', 'perfis', 'oms', 'postos', 'forcas', 'ufs', 'cidades', 'situacoes', 'roles', 'id', 'nivels', 'hoje', 'motivos','docFrente', 'docVerso'));
     }
 
@@ -1258,7 +1285,7 @@ if (
 
 $docFrente = $documentoService->obterFrente($user);
 $docVerso = $documentoService->obterVerso($user);
-        
+
 
         return view('usuario.verdados_aguardando', compact('user', 'perfis', 'oms', 'postos', 'forcas', 'ufs', 'cidades', 'situacoes', 'roles', 'id', 'nivels', 'docFrente', 'docVerso'));
     }
@@ -1299,9 +1326,9 @@ $docVerso = $documentoService->obterVerso($user);
 
         $dataAtual = Carbon::now()->locale('pt_BR');
         $consulta = \App\User::where('status', 6)->get();
-        
+
         return view('pedido.pedidonegado', compact('consulta'));
-    
+
     }*/
 
 public function usuariosNegados(Request $request) {
@@ -1329,8 +1356,8 @@ public function usuariosNegados(Request $request) {
     return view('pedido.pedidonegado', compact('consulta', 'dataAtual'));
 }
 
-    
-    public function upload(Request $request){
+
+    /*public function upload(Request $request){
 
         if($request->hasFile('documento')){
 
@@ -1339,21 +1366,21 @@ public function usuariosNegados(Request $request) {
             ///$folder = uniqid() . '-' . now()->timestamp;
             $folder = "1";
             $usuario = $request->file('documento')->store('documentos/'. $folder, $filename);
-            dd($usuario);
+            //dd($usuario);
             return $folder;
 
         }
 
         return '';
-    }
-   
+    }*/
+
 
 public function precadastroLista(Request $request) {
     $search = $request->get('search');
     $dataAtual = \Carbon\Carbon::now()->locale('pt_BR');
 
     // Altere o número do status para o que representa 'pré-cadastro' no seu banco
-    $consulta = \App\User::where('status', '5'); 
+    $consulta = \App\User::where('status', '5');
 
     if ($search) {
         $cleanSearch = preg_replace('/[^0-9]/', '', $search);
@@ -1380,18 +1407,18 @@ public function precadastroLista(Request $request) {
         $user->delete();
         \Session::flash('message', ['msg'=>'Deletado com sucesso!!', 'class'=>'success']);
         return redirect()->back();
-        
+
 
     }
 
 
-   
+
 
 public function documentosVencidos(Request $request) {
     $search = $request->get('search');
     $hoje = now()->format('Y-m-d');
 
-    // Buscamos apenas as colunas essenciais para a tabela. 
+    // Buscamos apenas as colunas essenciais para a tabela.
     // Isso evita carregar fotos ou documentos pesados na memória.
     $query = \App\User::select('id', 'name', 'cpf', 'validade')
                       ->where('status', '1')
@@ -1414,8 +1441,8 @@ public function documentosVencidos(Request $request) {
     return view('usuario.documentos', compact('consulta'));
 }
 
-   
-public function verDocumento($id, $doc, $tipo)
+
+/*public function verDocumento($id, $doc, $tipo)
 {
 
 
@@ -1473,7 +1500,82 @@ public function verDocumento($id, $doc, $tipo)
     }
 
     abort(404);
+}*/
+
+public function verDocumento($id, $doc, $tipo)
+{
+    if (!Auth::check()) {
+        abort(401, 'Não autenticado.');
+    }
+
+    try {
+        $id = Crypt::decrypt($id);
+        $doc = Crypt::decrypt($doc);
+    } catch (\Exception $e) {
+        abort(400, 'Parâmetros inválidos.');
+    }
+
+    $usuarioLogado = Auth::user();
+    // Verifica se o usuário tem permissão administrativa (ajuste o nome do Gate se usar outro para atendente/recepção)
+    $isStaff = \Gate::allows('isadministrador') || \Gate::allows('isatendente');
+
+    $type = [
+        'pdf' => 'application/pdf',
+        'png' => 'image/png',
+        'jpeg' => 'image/jpeg',
+        'jpg' => 'image/jpeg',
+    ];
+
+    if (empty($doc)) {
+        $doc = "png";
+    }
+
+    if ($tipo == '1' || $tipo == '2') {
+        // Bloqueia se não for o dono do documento nem administrador/atendente
+        if ((int) $usuarioLogado->id !== (int) $id && !$isStaff) {
+            abort(403, 'Acesso não autorizado a este documento.');
+        }
+
+        $user = \App\User::where('id', $id)->firstOrFail();
+        $documentoService = new \App\Services\DocumentoService();
+
+        if ($tipo == '1') {
+            $documento = $documentoService->obterFrente($user);
+        } else {
+            $documento = $documentoService->obterVerso($user);
+        }
+
+        if (!$documento || empty($documento->arquivo)) {
+            abort(404);
+        }
+
+        $mime = $documento->mime ?? $doc;
+        $contentType = $type[$mime] ?? ($type[$doc] ?? 'application/octet-stream');
+
+        $response = Response::make(base64_decode($documento->arquivo), 200);
+        $response->header("Content-Type", $contentType);
+
+        return $response;
+    }
+
+    if ($tipo == '3') {
+    $comprovante = \App\Comprovante::where('id', $id)->firstOrFail();
+    $hospedagem = \App\Hospede::where('id', $comprovante->hospedagem_id)->first();
+
+    $donoId = $hospedagem ? $hospedagem->user_id : null;
+    if ((int) $usuarioLogado->id !== (int) $donoId && !$isStaff) {
+        abort(403, 'Acesso não autorizado a este comprovante.');
+    }
+
+    $response = Response::make(base64_decode($comprovante->arquivo), 200);
+    $response->header("Content-Type", $type[$doc] ?? 'application/octet-stream');
+
+    return $response;
 }
+
+    abort(404);
+}
+
     public function verDocumento_OLD($id, $doc, $tipo){
 
 
@@ -1491,17 +1593,17 @@ public function verDocumento($id, $doc, $tipo)
         }
         //dd($id);
         if($tipo == '1'){
-        
+
         $user = \App\User::where('id', $id)->first();
-        $response = Response::make(base64_decode($user->documento), 200);      //set header 
+        $response = Response::make(base64_decode($user->documento), 200);      //set header
         $response->header("Content-Type", $type[$doc]);
         return $response;
 
         }elseif($tipo == '2') {
         //dd('2');
-            
+
         $user = \App\User::where('id', $id)->first();
-        $response = Response::make(base64_decode($user->documento_verso), 200);      //set header 
+        $response = Response::make(base64_decode($user->documento_verso), 200);      //set header
         $response->header("Content-Type", $type[$doc]);
         return $response;
 
@@ -1509,8 +1611,8 @@ public function verDocumento($id, $doc, $tipo)
 
         }elseif($tipo == '3'){
         //dd($type[$doc]);
-        $comprovante = \App\Comprovante::where('id', $id)->first();            
-        $response = Response::make(base64_decode($comprovante->arquivo), 200);      //set header 
+        $comprovante = \App\Comprovante::where('id', $id)->first();
+        $response = Response::make(base64_decode($comprovante->arquivo), 200);      //set header
         $response->header("Content-Type", $type[$doc]);
         //$response->header("Content-disposition: attachment; filename='teste.'");
         return $response;
@@ -1519,12 +1621,12 @@ public function verDocumento($id, $doc, $tipo)
 
             abort(404);
         }
-        
-        
-      
-       
-        
-        
+
+
+
+
+
+
     }
 
 
