@@ -36,7 +36,7 @@ class GerenciaEmailController extends Controller
 	    $consulta = GerenciarEmails::FindOrFail($id);
 	    //dd($consulta);
 
-	    return view('emails.edit', compact('consulta', $consulta));
+	    return view('emails.edit', compact('consulta'));
 
 	}
 
