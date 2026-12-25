@@ -218,7 +218,9 @@ class CalculoHospedagemService
          */
         $dataReferenciaCheckout = $checkoutAt
             ? $dataTerminoCalculo
-            : $dataTermino;
+            : ($momentoPagamento
+                ? $momentoPagamento->copy()->startOfDay()
+                : $dataTermino);
 
         $limiteCheckoutReserva = $dataReferenciaCheckout
             ->copy()
@@ -242,9 +244,21 @@ class CalculoHospedagemService
              * Continua até 08/07 antes das 14h
              * = 1 diária adicional.
              */
-            $extraSaida = $dataReferenciaCheckout->diffInDays(
-                $momentoFinal->copy()->startOfDay()
-            );
+            if ($momentoPagamento && !$checkoutAt) {
+                // No pagamento restante, a saída após o limite diário gera
+                // extra mesmo que ainda esteja dentro do período contratado.
+                // Dias posteriores ao término contratado também são acumulados.
+                $diaReferencia = $momentoFinal->copy()->startOfDay();
+                $diasAposTermino = $diaReferencia->gt($dataTermino)
+                    ? $dataTermino->diffInDays($diaReferencia)
+                    : 0;
+
+                $extraSaida = $diasAposTermino;
+            } else {
+                $extraSaida = $dataReferenciaCheckout->diffInDays(
+                    $momentoFinal->copy()->startOfDay()
+                );
+            }
 
             /*
              * Se também passou das 14h no dia atual,
