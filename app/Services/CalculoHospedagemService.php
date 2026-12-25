@@ -234,7 +234,14 @@ class CalculoHospedagemService
         $checkoutNoMesmoDiaDoCheckin = $checkinAt
             && $momentoFinal->isSameDay($checkinAt);
 
-        if (!$checkoutNoMesmoDiaDoCheckin && $momentoFinal->gt($limiteCheckoutReserva)) {
+        $checkoutAposLimite = ($momentoPagamento && !$checkoutAt)
+            ? (
+                $momentoFinal->copy()->startOfDay()->gt($dataTermino) ||
+                $momentoFinal->gt($limiteCheckoutReserva)
+            )
+            : $momentoFinal->gt($limiteCheckoutReserva);
+
+        if (!$checkoutNoMesmoDiaDoCheckin && $checkoutAposLimite) {
             $checkoutAtrasado = true;
 
             /*
