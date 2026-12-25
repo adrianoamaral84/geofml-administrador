@@ -94,8 +94,8 @@ class CalculoHospedagemMecenasTest extends TestCase
             $this->assertSame(66.0, $resultado['valor_restante']);
             $this->assertNull($hospedagem->checkout_at);
 
-            // Pagamento solicitado depois do horário normal de saída,
-            // mas antes do fim contratado: não pode gerar extra de checkout.
+            // Pagamento solicitado depois do limite diário de saída,
+            // mesmo ainda dentro do período contratado: gera uma diária extra.
             $hospedagem->data_inicio = '2026-12-07';
             $hospedagem->data_termino = '2026-12-14';
             $hospedagem->checkin_at = '2026-12-08 22:36:06';
@@ -104,9 +104,9 @@ class CalculoHospedagemMecenasTest extends TestCase
                 Carbon::parse('2026-12-11 22:36:06', 'America/Sao_Paulo')
             );
 
-            $this->assertEquals(3, $resultado['dias']);
-            $this->assertSame(0, $resultado['diarias_extra_saida']);
-            $this->assertSame(198.0, $resultado['valor_total']);
+            $this->assertEquals(4, $resultado['dias']);
+            $this->assertSame(1, $resultado['diarias_extra_saida']);
+            $this->assertSame(264.0, $resultado['valor_total']);
             $this->assertNull($hospedagem->checkout_at);
 
         } finally {
