@@ -94,11 +94,22 @@ class CalculoHospedagemMecenasTest extends TestCase
             $this->assertSame(66.0, $resultado['valor_restante']);
             $this->assertNull($hospedagem->checkout_at);
 
-            // Pagamento solicitado depois do limite diário de saída,
-            // mesmo ainda dentro do período contratado: gera uma diária extra.
+            // Antes do limite diário, ainda dentro do período contratado,
+            // não deve gerar diária extra.
             $hospedagem->data_inicio = '2026-12-07';
             $hospedagem->data_termino = '2026-12-14';
             $hospedagem->checkin_at = '2026-12-08 22:36:06';
+            $resultado = (new CalculoHospedagemService)->calcularParaPagamentoRestante(
+                $hospedagem,
+                Carbon::parse('2026-12-11 13:59:59', 'America/Sao_Paulo')
+            );
+
+            $this->assertEquals(3, $resultado['dias']);
+            $this->assertSame(0, $resultado['diarias_extra_saida']);
+            $this->assertSame(198.0, $resultado['valor_total']);
+
+            // Depois do limite diário, mesmo ainda dentro do período contratado,
+            // gera uma diária extra.
             $resultado = (new CalculoHospedagemService)->calcularParaPagamentoRestante(
                 $hospedagem,
                 Carbon::parse('2026-12-11 22:36:06', 'America/Sao_Paulo')
